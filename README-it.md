@@ -8,12 +8,16 @@ doliDesk aggiunge **pagine semplici sopra gli oggetti standard di Dolibarr**: co
 
 ## Funzioni
 
-La versione 0.1.0 è lo scheletro del modulo (pagine di impostazione e informazioni). Le funzioni seguenti arrivano nelle prossime versioni:
+Già disponibili:
+
+- **Compila dalla P.IVA**: nella scheda di un terzo, un pulsante accanto alla partita IVA chiede al servizio VIES della Commissione europea nome e indirizzo e compila i campi vuoti (indirizzo, CAP, comune, provincia).
+- **Campi della fatturazione elettronica** sui terzi: PEC e codice destinatario SDI, controllati prima del salvataggio.
+
+Nelle prossime versioni:
 
 - Contatti: un solo elenco per aziende, enti e persone, con una ricerca unica e filtri per ruolo.
-- Nuovo contatto dalla partita IVA: dati dal servizio VIES della Commissione europea, controllo dei duplicati prima della creazione.
+- Nuovo contatto dalla partita IVA, con controllo dei duplicati prima della creazione.
 - Scheda semplice del contatto con ruoli, persone, recapiti e collegamento alla scheda completa.
-- Campi della fatturazione elettronica italiana: PEC e codice destinatario SDI.
 - Scorte e lotti in una sola pagina (per prodotto, per lotto, per magazzino), ordini da spedire, rettifiche manuali con causale.
 
 ## Requisiti

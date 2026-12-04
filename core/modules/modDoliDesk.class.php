@@ -83,7 +83,7 @@ class modDoliDesk extends DolibarrModules
 
 		// Features supported by module
 		$this->module_parts = array(
-			'triggers' => 0,
+			'triggers' => 1,	// Check of PEC and SDI recipient code of the third parties
 			'login' => 0,
 			'substitutions' => 0,
 			'menus' => 0,
@@ -94,7 +94,9 @@ class modDoliDesk extends DolibarrModules
 			'theme' => 0,
 			'css' => array(),
 			'js' => array(),
-			'hooks' => array(),
+			'hooks' => array(
+				'thirdpartycard',	// Card of a third party: fill from the VAT number (VIES), SDI code in capitals
+			),
 			'moduleforexternal' => 0,
 			'websitetemplates' => 0,
 			'captcha' => 0
@@ -161,6 +163,22 @@ class modDoliDesk extends DolibarrModules
 	 */
 	public function init($options = '')
 	{
+		// Third parties: PEC address and SDI recipient code of the Italian e-invoicing (Dolibarr has no field for them).
+		// addExtraField() does nothing when the field already exists: the activation can run again.
+		include_once DOL_DOCUMENT_ROOT.'/core/class/extrafields.class.php';
+		$extrafields = new ExtraFields($this->db);
+		$fields = array(
+			array('dolidesk_pec', 'DoliDeskPec', 'mail', 990, '255', 'DoliDeskPecHelp'),
+			array('dolidesk_sdi', 'DoliDeskSdi', 'varchar', 991, '7', 'DoliDeskSdiHelp'),
+		);
+		foreach ($fields as $def) {
+			$result = $extrafields->addExtraField($def[0], $def[1], $def[2], $def[3], $def[4], 'thirdparty', 0, 0, '', '', 1, '', '1', $def[5], '', '', 'dolidesk@dolidesk', 'isModEnabled("dolidesk")');
+			if ($result < 0) {
+				$this->error = $extrafields->error;
+				return -1;
+			}
+		}
+
 		// Permissions
 		$this->remove($options);
 

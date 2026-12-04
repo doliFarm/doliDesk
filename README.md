@@ -8,12 +8,16 @@ doliDesk adds **simple pages over the standard objects of Dolibarr**: contacts (
 
 ## Features
 
-Version 0.1.0 is the skeleton of the module (setup and about pages). The features below arrive in the next versions:
+Available now:
+
+- **Fill from VAT number**: in the card of a third party, a button next to the EU VAT number asks the VIES service of the European Commission for the name and address and fills the empty fields (street, zip, town, province).
+- **Italian e-invoicing fields** on the third parties: PEC address and SDI recipient code, checked before saving.
+
+Coming in the next versions:
 
 - Contacts: one list for companies, organisations and people, with one search box and filters by role.
-- New contact from the EU VAT number: data from the VIES service of the European Commission, check of duplicates before creation.
+- New contact from the EU VAT number, with a check of duplicates before creation.
 - Simple card of a contact with roles, people, addresses and links to the full card.
-- Italian e-invoicing fields: PEC address and SDI recipient code.
 - Stock and lots in one page (by product, by lot, by warehouse), orders to ship, manual corrections with a reason.
 
 ## Requirements

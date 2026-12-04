@@ -38,3 +38,23 @@ DoliDeskUsedForDoliTrace = Production plans, origin of the lots, stock rows to r
 DoliDeskUsedForDoliField = Sensors and weather
 DoliDeskNotInstalledOrDisabled = Not installed or disabled
 DoliDeskSuiteOptional = doliDesk works without these modules. When they are enabled, they add their sections to the pages of doliDesk.
+
+#
+# Third parties: PEC, SDI recipient code, data from the EU VAT number (VIES)
+#
+DoliDeskPec = PEC (certified email)
+DoliDeskPecHelp = Certified email address (Italy), for e-invoicing and official communications.
+DoliDeskSdi = SDI recipient code
+DoliDeskSdiHelp = Code of 7 characters (6 for the public administration) to receive Italian e-invoices. "0000000" if the customer receives by PEC or has no code.
+ErrorDoliDeskSdiFormat = SDI recipient code "%s" not valid: 7 characters, letters and digits (6 for the public administration).
+ErrorDoliDeskPecFormat = PEC address "%s" not valid.
+DoliDeskViesFill = Fill from VAT number
+DoliDeskViesFillHelp = Asks the VIES service of the European Commission for the name and address registered for the VAT number and fills the empty fields. For some Italian VAT numbers VIES gives no address.
+DoliDeskViesWait = Asking VIES...
+DoliDeskViesFound = Valid VAT number
+DoliDeskViesValidNoData = Valid VAT number, but VIES gives no name and address
+DoliDeskViesFilled = Filled:
+DoliDeskViesNothingFilled = No field filled: the fields were not empty.
+DoliDeskViesInvalid = The VAT number %s is not active in VIES.
+DoliDeskViesUnavailable = The VIES service does not answer, try again later.
+DoliDeskViesNoEuVat = Enter a VAT number of a country of the European Union (with the code of the country or choosing the country first).

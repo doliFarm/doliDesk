@@ -38,3 +38,23 @@ DoliDeskUsedForDoliTrace = Piani di produzione, origine dei lotti, righe di maga
 DoliDeskUsedForDoliField = Sensori e meteo
 DoliDeskNotInstalledOrDisabled = Non installato o disattivato
 DoliDeskSuiteOptional = doliDesk funziona anche senza questi moduli. Quando sono attivi, aggiungono le loro sezioni alle pagine di doliDesk.
+
+#
+# Third parties: PEC, SDI recipient code, data from the EU VAT number (VIES)
+#
+DoliDeskPec = PEC
+DoliDeskPecHelp = Indirizzo di posta elettronica certificata, per la fattura elettronica e le comunicazioni ufficiali.
+DoliDeskSdi = Codice destinatario SDI
+DoliDeskSdiHelp = Codice di 7 caratteri (6 per la pubblica amministrazione) per ricevere le fatture elettroniche. "0000000" se il cliente riceve in PEC o non ha un codice.
+ErrorDoliDeskSdiFormat = Codice destinatario SDI "%s" non valido: 7 caratteri, lettere e cifre (6 per la pubblica amministrazione).
+ErrorDoliDeskPecFormat = Indirizzo PEC "%s" non valido.
+DoliDeskViesFill = Compila dalla P.IVA
+DoliDeskViesFillHelp = Chiede al servizio VIES della Commissione europea nome e indirizzo registrati per la partita IVA e compila i campi vuoti. Per alcune P.IVA italiane VIES non restituisce l'indirizzo.
+DoliDeskViesWait = Richiesta a VIES in corso...
+DoliDeskViesFound = Partita IVA valida
+DoliDeskViesValidNoData = Partita IVA valida, ma VIES non restituisce nome e indirizzo
+DoliDeskViesFilled = Compilati:
+DoliDeskViesNothingFilled = Nessun campo compilato: i campi erano già pieni.
+DoliDeskViesInvalid = La partita IVA %s non risulta attiva in VIES.
+DoliDeskViesUnavailable = Il servizio VIES non risponde, riprovare più tardi.
+DoliDeskViesNoEuVat = Indicare una partita IVA di un paese dell'Unione europea (con il codice del paese o scegliendo prima il paese).

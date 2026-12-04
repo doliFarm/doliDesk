@@ -38,3 +38,23 @@ DoliDeskUsedForDoliTrace = Planes de producción, origen de los lotes, líneas d
 DoliDeskUsedForDoliField = Sensores y meteorología
 DoliDeskNotInstalledOrDisabled = No instalado o desactivado
 DoliDeskSuiteOptional = doliDesk funciona sin estos módulos. Cuando están activados, añaden sus secciones a las páginas de doliDesk.
+
+#
+# Third parties: PEC, SDI recipient code, data from the EU VAT number (VIES)
+#
+DoliDeskPec = PEC
+DoliDeskPecHelp = Dirección de correo electrónico certificado (PEC), para la factura electrónica y las comunicaciones oficiales.
+DoliDeskSdi = Código de destinatario SDI
+DoliDeskSdiHelp = Código de 7 caracteres (6 para la administración pública) para recibir las facturas electrónicas. "0000000" si el cliente recibe por PEC o no tiene código.
+ErrorDoliDeskSdiFormat = Código de destinatario SDI "%s" no válido: 7 caracteres, letras y cifras (6 para la administración pública).
+ErrorDoliDeskPecFormat = Dirección PEC "%s" no válida.
+DoliDeskViesFill = Rellenar desde el NIF-IVA
+DoliDeskViesFillHelp = Pide al servicio VIES de la Comisión Europea el nombre y la dirección registrados para el NIF-IVA y rellena los campos vacíos. Para algunos NIF-IVA italianos VIES no devuelve la dirección.
+DoliDeskViesWait = Petición a VIES en curso...
+DoliDeskViesFound = NIF-IVA válido
+DoliDeskViesValidNoData = NIF-IVA válido, pero VIES no devuelve nombre ni dirección
+DoliDeskViesFilled = Rellenados:
+DoliDeskViesNothingFilled = Ningún campo rellenado: los campos ya estaban llenos.
+DoliDeskViesInvalid = El NIF-IVA %s no figura como activo en VIES.
+DoliDeskViesUnavailable = El servicio VIES no responde, volver a intentarlo más tarde.
+DoliDeskViesNoEuVat = Indicar un NIF-IVA de un país de la Unión Europea (con el código del país o eligiendo antes el país).

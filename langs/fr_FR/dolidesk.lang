@@ -38,3 +38,23 @@ DoliDeskUsedForDoliTrace = Plans de production, origine des lots, lignes de stoc
 DoliDeskUsedForDoliField = Capteurs et météo
 DoliDeskNotInstalledOrDisabled = Non installé ou désactivé
 DoliDeskSuiteOptional = doliDesk fonctionne sans ces modules. Lorsqu'ils sont activés, ils ajoutent leurs sections aux pages de doliDesk.
+
+#
+# Third parties: PEC, SDI recipient code, data from the EU VAT number (VIES)
+#
+DoliDeskPec = PEC (courriel certifié)
+DoliDeskPecHelp = Adresse de courrier électronique certifié (Italie), pour la facture électronique et les communications officielles.
+DoliDeskSdi = Code destinataire SDI
+DoliDeskSdiHelp = Code de 7 caractères (6 pour l'administration publique) pour recevoir les factures électroniques italiennes. « 0000000 » si le client reçoit par PEC ou n'a pas de code.
+ErrorDoliDeskSdiFormat = Code destinataire SDI « %s » non valide : 7 caractères, lettres et chiffres (6 pour l'administration publique).
+ErrorDoliDeskPecFormat = Adresse PEC « %s » non valide.
+DoliDeskViesFill = Remplir depuis le n° de TVA
+DoliDeskViesFillHelp = Demande au service VIES de la Commission européenne le nom et l'adresse enregistrés pour le numéro de TVA et remplit les champs vides. Pour certains numéros italiens VIES ne donne pas l'adresse.
+DoliDeskViesWait = Demande à VIES en cours...
+DoliDeskViesFound = Numéro de TVA valide
+DoliDeskViesValidNoData = Numéro de TVA valide, mais VIES ne donne ni nom ni adresse
+DoliDeskViesFilled = Remplis :
+DoliDeskViesNothingFilled = Aucun champ rempli : les champs n'étaient pas vides.
+DoliDeskViesInvalid = Le numéro de TVA %s n'est pas actif dans VIES.
+DoliDeskViesUnavailable = Le service VIES ne répond pas, réessayer plus tard.
+DoliDeskViesNoEuVat = Indiquer un numéro de TVA d'un pays de l'Union européenne (avec le code du pays ou en choisissant d'abord le pays).
