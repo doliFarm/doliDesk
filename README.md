@@ -14,9 +14,10 @@ Available now:
 - **Italian e-invoicing fields** on the third parties: PEC address and SDI recipient code, checked before saving.
 - **Simple names**: "Contacts" and "Logistics" in the top menu, "People" for the contacts of the companies, and the Italian texts of stock and shipments that Dolibarr leaves in English. They are standard translation overrides, which the administrator can change, and each group can be turned off in the setup.
 
+- **Contacts in one list**: companies, organisations and people with one search box, filters by role (customer, prospect, supplier, tags), sales representative and town, the data still to complete and the possible duplicates, export CSV.
+
 Coming in the next versions:
 
-- Contacts: one list for companies, organisations and people, with one search box and filters by role.
 - New contact from the EU VAT number, with a check of duplicates before creation.
 - Simple card of a contact with roles, people, addresses and links to the full card.
 - Stock and lots in one page (by product, by lot, by warehouse), orders to ship, manual corrections with a reason.

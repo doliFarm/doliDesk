@@ -9,5 +9,8 @@
 - Simple names of the areas (option, on by default): top menus "Contacts" for the third parties and "Logistics" for products, stock and shipments; the contacts of the companies become "People" (Italian, English, French, Spanish).
 - Completed translations (option, on by default): 49 Italian texts of stock, shipments, lots and receptions left in English by Dolibarr; the page "New shipment" opened without an order explains where shipments are created and links to the orders to ship.
 - The texts are rows of the standard translation overrides (Setup > Translation): a key already changed by the administrator is left as it is; turning an option off or disabling the module removes only the texts of doliDesk still unchanged.
+- Contacts: one list of companies, organisations and people (`contacts.php`), at the top of the left menu of the area of the third parties with "To complete" and "Possible duplicates". One search box (name, VAT number, tax code, email, phone, contact person), filters by type, role (customer, prospect, supplier, tags/categories, roles of other modules), sales representative, town, data to complete, closed. Column "Data": no VAT number/tax code, no PEC, no contact person, no email or phone, possible duplicate (same VAT number, tax code or name; for people same email or name). Export CSV with the right "Export third parties". Same visibility rules as the lists of Dolibarr.
+- Hook `dolideskContactRoles` (context `dolideskcontactlist`): other modules add roles to the list (e.g. "Managed farm" of doliFarm).
+- Hooks of the card of the third parties checked on the list of contexts of the page.
 - Licence GPL v3 or later.
 - Provisional module id 500040, to replace with the reserved id before the publication on DoliStore.

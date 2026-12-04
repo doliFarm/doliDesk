@@ -14,9 +14,10 @@ Già disponibili:
 - **Campi della fatturazione elettronica** sui terzi: PEC e codice destinatario SDI, controllati prima del salvataggio.
 - **Nomi semplici**: "Contatti" e "Logistica" nel menu superiore, "Persone" per i contatti delle aziende, e i testi di magazzino e spedizioni che Dolibarr lascia in inglese. Sono traduzioni sovrascritte standard, modificabili dall'amministratore, e ogni gruppo si può spegnere nelle impostazioni.
 
+- **Contatti in un solo elenco**: aziende, enti e persone con una ricerca unica, filtri per ruolo (cliente, potenziale, fornitore, tag), commerciale e comune, i dati da completare e i possibili duplicati, esportazione CSV.
+
 Nelle prossime versioni:
 
-- Contatti: un solo elenco per aziende, enti e persone, con una ricerca unica e filtri per ruolo.
 - Nuovo contatto dalla partita IVA, con controllo dei duplicati prima della creazione.
 - Scheda semplice del contatto con ruoli, persone, recapiti e collegamento alla scheda completa.
 - Scorte e lotti in una sola pagina (per prodotto, per lotto, per magazzino), ordini da spedire, rettifiche manuali con causale.

@@ -71,7 +71,7 @@ class ActionsDoliDesk extends CommonHookActions
 	/**
 	 * Card of a third party, before its actions: SDI recipient code saved in capitals without spaces
 	 *
-	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'currentcontext'
+	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'context' (contexts of the page)
 	 * @param	?CommonObject		$object			Third party
 	 * @param	?string				$action			Current action
 	 * @param	HookManager			$hookmanager	Hook manager
@@ -79,7 +79,7 @@ class ActionsDoliDesk extends CommonHookActions
 	 */
 	public function doActions($parameters, &$object, &$action, $hookmanager)
 	{
-		if (($parameters['currentcontext'] ?? '') !== 'thirdpartycard' || !in_array($action, array('add', 'update'), true) || !GETPOSTISSET('options_dolidesk_sdi')) {
+		if (!in_array('thirdpartycard', explode(':', (string) ($parameters['context'] ?? '')), true) || !in_array($action, array('add', 'update'), true) || !GETPOSTISSET('options_dolidesk_sdi')) {
 			return 0;
 		}
 		dol_include_once('/dolidesk/lib/dolidesk_vies.lib.php');
@@ -90,7 +90,7 @@ class ActionsDoliDesk extends CommonHookActions
 	/**
 	 * Card of a third party, create and edit forms: button "Fill from VAT number" (VIES) next to the VAT number
 	 *
-	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'currentcontext'
+	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'context' (contexts of the page)
 	 * @param	?CommonObject		$object			Third party
 	 * @param	?string				$action			Current action
 	 * @param	HookManager			$hookmanager	Hook manager
@@ -100,7 +100,7 @@ class ActionsDoliDesk extends CommonHookActions
 	{
 		global $user;
 
-		if (($parameters['currentcontext'] ?? '') !== 'thirdpartycard' || !in_array($action, array('create', 'edit', 'add', 'update'), true) || !$user->hasRight('societe', 'creer')) {
+		if (!in_array('thirdpartycard', explode(':', (string) ($parameters['context'] ?? '')), true) || !in_array($action, array('create', 'edit', 'add', 'update'), true) || !$user->hasRight('societe', 'creer')) {
 			return 0;
 		}
 		dol_include_once('/dolidesk/lib/dolidesk_vies.lib.php');

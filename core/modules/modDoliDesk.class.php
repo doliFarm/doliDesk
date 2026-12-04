@@ -152,8 +152,54 @@ class modDoliDesk extends DolibarrModules
 		// Permissions: doliDesk uses the permissions of the standard modules (third parties, products, stock, shipments)
 		$this->rights = array();
 
-		// Menus: added by the next phases
+		// Menus: entries at the top of the left menu of the area of the third parties. The entries of Dolibarr have position 0,
+		// so a negative position puts these first; the entries of Dolibarr stay below.
 		$this->menu = array();
+		$r = 0;
+		$permcontacts = '$user->hasRight("societe", "lire") || $user->hasRight("societe", "contact", "lire")';
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=companies',
+			'type' => 'left',
+			'titre' => 'DoliDeskContacts',
+			'prefix' => img_picto('', 'contact', 'class="paddingright pictofixedwidth valignmiddle"'),
+			'mainmenu' => 'companies',
+			'leftmenu' => 'dolidesk_contacts',
+			'url' => '/dolidesk/contacts.php',
+			'langs' => 'dolidesk@dolidesk',
+			'position' => -100,
+			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("societe")',
+			'perms' => $permcontacts,
+			'target' => '',
+			'user' => 0,
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=companies,fk_leftmenu=dolidesk_contacts',
+			'type' => 'left',
+			'titre' => 'DoliDeskToComplete',
+			'mainmenu' => 'companies',
+			'leftmenu' => 'dolidesk_contacts_tocomplete',
+			'url' => '/dolidesk/contacts.php?search_issue=any',
+			'langs' => 'dolidesk@dolidesk',
+			'position' => 1,
+			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("societe")',
+			'perms' => $permcontacts,
+			'target' => '',
+			'user' => 0,
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=companies,fk_leftmenu=dolidesk_contacts',
+			'type' => 'left',
+			'titre' => 'DoliDeskDuplicates',
+			'mainmenu' => 'companies',
+			'leftmenu' => 'dolidesk_contacts_duplicates',
+			'url' => '/dolidesk/contacts.php?search_issue=duplicate',
+			'langs' => 'dolidesk@dolidesk',
+			'position' => 2,
+			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("societe")',
+			'perms' => $permcontacts,
+			'target' => '',
+			'user' => 0,
+		);
 	}
 
 	/**
