@@ -1,0 +1,44 @@
+# doliDesk per [Dolibarr ERP & CRM](https://www.dolibarr.org)
+
+doliDesk aggiunge **pagine semplici sopra gli oggetti standard di Dolibarr**: contatti (terzi e persone) e logistica (prodotti, scorte, lotti, spedizioni). L'obiettivo è avere meno menu, meno campi al primo inserimento e meno dati da scrivere a mano, senza cambiare il funzionamento di Dolibarr.
+
+- **Nessuna copia dei dati, nessuna modifica al core.** Le pagine leggono e scrivono gli oggetti standard di Dolibarr con i loro permessi. Ogni pagina rimanda alla pagina completa di Dolibarr, che resta disponibile.
+- **Funziona da solo**, con i soli moduli standard di Dolibarr.
+- **Integrazione facoltativa con la suite doliFarm** (fascicolo aziendale, piani di produzione, tracciabilità dei lotti): quando quei moduli sono attivi, aggiungono le loro sezioni alle pagine di doliDesk.
+
+## Funzioni
+
+La versione 0.1.0 è lo scheletro del modulo (pagine di impostazione e informazioni). Le funzioni seguenti arrivano nelle prossime versioni:
+
+- Contatti: un solo elenco per aziende, enti e persone, con una ricerca unica e filtri per ruolo.
+- Nuovo contatto dalla partita IVA: dati dal servizio VIES della Commissione europea, controllo dei duplicati prima della creazione.
+- Scheda semplice del contatto con ruoli, persone, recapiti e collegamento alla scheda completa.
+- Campi della fatturazione elettronica italiana: PEC e codice destinatario SDI.
+- Scorte e lotti in una sola pagina (per prodotto, per lotto, per magazzino), ordini da spedire, rettifiche manuali con causale.
+
+## Requisiti
+
+- Dolibarr 23 o 24.
+- PHP 8.2 o successivo.
+
+## Installazione
+
+Dal file zip: *Home > Impostazioni > Moduli > Installa un modulo esterno*, poi attivare **doliDesk** in *Home > Impostazioni > Moduli*.
+
+Da git, dentro la cartella `htdocs/custom` (il nome della cartella deve essere minuscolo):
+
+```sh
+git clone git@github.com:doliFarm/doliDesk.git dolidesk
+```
+
+## Privacy
+
+doliDesk non chiama da solo nessun servizio esterno. Il servizio VIES della Commissione europea viene chiamato solo quando un utente preme il pulsante per compilare un contatto dalla partita IVA.
+
+## Licenza
+
+GPLv3 o (a scelta) qualsiasi versione successiva. Vedere il file `COPYING`.
+
+## Autore
+
+[doliFarm.com](https://www.dolifarm.com) – info@dolifarm.com

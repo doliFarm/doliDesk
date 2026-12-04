@@ -1,0 +1,40 @@
+# Copyright (C) 2026 Luigi Grillo - doliFarm.com <info@dolifarm.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+#
+# Generic
+#
+ModuleDoliDeskName = doliDesk
+ModuleDoliDeskDesc = Páginas sencillas para contactos y logística sobre los objetos estándar de Dolibarr
+
+#
+# Admin page
+#
+DoliDeskSetup = Configuración de doliDesk
+DoliDeskSetupPage = doliDesk añade páginas sencillas sobre los objetos estándar de Dolibarr (terceros, contactos, productos, stock, lotes, envíos). Usa sus datos y sus permisos: no copia nada. Las páginas completas de Dolibarr siguen disponibles.
+DoliDeskStandardModules = Módulos estándar de Dolibarr
+DoliDeskUsedFor = Se usa para
+DoliDeskUsedForContacts = Contactos: empresas, organizaciones y personas
+DoliDeskUsedForRoles = Funciones de los contactos (cliente, proveedor, contratista, ...)
+DoliDeskUsedForProducts = Productos y servicios
+DoliDeskUsedForStock = Stock, movimientos, almacenes, inventarios, reaprovisionamiento
+DoliDeskUsedForLots = Lotes y fechas de caducidad
+DoliDeskUsedForShipments = Pedidos por enviar y envíos
+DoliDeskSuiteModules = Módulos de la suite doliFarm (opcionales)
+DoliDeskUsedForDoliFarm = Explotaciones gestionadas, expediente de la explotación, parcelas, certificados ecológicos
+DoliDeskUsedForDoliTrace = Planes de producción, origen de los lotes, líneas de stock por regularizar
+DoliDeskUsedForDoliField = Sensores y meteorología
+DoliDeskNotInstalledOrDisabled = No instalado o desactivado
+DoliDeskSuiteOptional = doliDesk funciona sin estos módulos. Cuando están activados, añaden sus secciones a las páginas de doliDesk.

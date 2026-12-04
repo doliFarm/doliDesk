@@ -1,0 +1,44 @@
+# doliDesk for [Dolibarr ERP & CRM](https://www.dolibarr.org)
+
+doliDesk adds **simple pages over the standard objects of Dolibarr**: contacts (third parties and people) and logistics (products, stock, lots, shipments). The aim is fewer menus, fewer fields at first entry and less manual typing, without changing how Dolibarr works.
+
+- **No copy of data, no core change.** The pages read and write the standard objects of Dolibarr with their own permissions. Every page links to the full Dolibarr page, which stays available.
+- **Works alone**, with the standard modules of Dolibarr only.
+- **Optional integration with the doliFarm suite** (farm dossier, production plans, traceability of lots): when those modules are enabled, they add their sections to the pages of doliDesk.
+
+## Features
+
+Version 0.1.0 is the skeleton of the module (setup and about pages). The features below arrive in the next versions:
+
+- Contacts: one list for companies, organisations and people, with one search box and filters by role.
+- New contact from the EU VAT number: data from the VIES service of the European Commission, check of duplicates before creation.
+- Simple card of a contact with roles, people, addresses and links to the full card.
+- Italian e-invoicing fields: PEC address and SDI recipient code.
+- Stock and lots in one page (by product, by lot, by warehouse), orders to ship, manual corrections with a reason.
+
+## Requirements
+
+- Dolibarr 23 or 24.
+- PHP 8.2 or later.
+
+## Installation
+
+From the zip file: *Home > Setup > Modules > Deploy an external module*, then enable **doliDesk** in *Home > Setup > Modules*.
+
+From git, inside the folder `htdocs/custom` (the folder name must be lower case):
+
+```sh
+git clone git@github.com:doliFarm/doliDesk.git dolidesk
+```
+
+## Privacy
+
+doliDesk calls no external service by itself. The VIES service of the European Commission is called only when a user presses the button to fill a contact from its VAT number.
+
+## Licence
+
+GPLv3 or (at your option) any later version. See the file `COPYING`.
+
+## Author
+
+[doliFarm.com](https://www.dolifarm.com) – info@dolifarm.com

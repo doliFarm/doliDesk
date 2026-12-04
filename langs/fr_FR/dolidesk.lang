@@ -1,0 +1,40 @@
+# Copyright (C) 2026 Luigi Grillo - doliFarm.com <info@dolifarm.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+#
+# Generic
+#
+ModuleDoliDeskName = doliDesk
+ModuleDoliDeskDesc = Pages simples pour les contacts et la logistique sur les objets standard de Dolibarr
+
+#
+# Admin page
+#
+DoliDeskSetup = Configuration de doliDesk
+DoliDeskSetupPage = doliDesk ajoute des pages simples sur les objets standard de Dolibarr (tiers, contacts, produits, stocks, lots, expéditions). Il utilise leurs données et leurs permissions : rien n'est copié. Les pages complètes de Dolibarr restent disponibles.
+DoliDeskStandardModules = Modules standard de Dolibarr
+DoliDeskUsedFor = Utilisé pour
+DoliDeskUsedForContacts = Contacts : entreprises, organismes et personnes
+DoliDeskUsedForRoles = Rôles des contacts (client, fournisseur, prestataire, ...)
+DoliDeskUsedForProducts = Produits et services
+DoliDeskUsedForStock = Stocks, mouvements, entrepôts, inventaires, réapprovisionnement
+DoliDeskUsedForLots = Lots et dates limites
+DoliDeskUsedForShipments = Commandes à expédier et expéditions
+DoliDeskSuiteModules = Modules de la suite doliFarm (facultatifs)
+DoliDeskUsedForDoliFarm = Exploitations gérées, dossier de l'exploitation, parcelles, certificats bio
+DoliDeskUsedForDoliTrace = Plans de production, origine des lots, lignes de stock à régulariser
+DoliDeskUsedForDoliField = Capteurs et météo
+DoliDeskNotInstalledOrDisabled = Non installé ou désactivé
+DoliDeskSuiteOptional = doliDesk fonctionne sans ces modules. Lorsqu'ils sont activés, ils ajoutent leurs sections aux pages de doliDesk.

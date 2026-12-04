@@ -1,0 +1,40 @@
+# Copyright (C) 2026 Luigi Grillo - doliFarm.com <info@dolifarm.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+#
+# Generic
+#
+ModuleDoliDeskName = doliDesk
+ModuleDoliDeskDesc = Pagine semplici per contatti e logistica sopra gli oggetti standard di Dolibarr
+
+#
+# Admin page
+#
+DoliDeskSetup = Impostazioni di doliDesk
+DoliDeskSetupPage = doliDesk aggiunge pagine semplici sopra gli oggetti standard di Dolibarr (terzi, contatti, prodotti, scorte, lotti, spedizioni). Usa i loro dati e i loro permessi: non copia nulla. Le pagine complete di Dolibarr restano disponibili.
+DoliDeskStandardModules = Moduli standard di Dolibarr
+DoliDeskUsedFor = Serve per
+DoliDeskUsedForContacts = Contatti: aziende, enti e persone
+DoliDeskUsedForRoles = Ruoli dei contatti (cliente, fornitore, contoterzista, ...)
+DoliDeskUsedForProducts = Prodotti e servizi
+DoliDeskUsedForStock = Scorte, movimenti, magazzini, inventari, riordino
+DoliDeskUsedForLots = Lotti e scadenze
+DoliDeskUsedForShipments = Ordini da spedire e spedizioni
+DoliDeskSuiteModules = Moduli della suite doliFarm (facoltativi)
+DoliDeskUsedForDoliFarm = Aziende gestite, fascicolo aziendale, appezzamenti, certificati bio
+DoliDeskUsedForDoliTrace = Piani di produzione, origine dei lotti, righe di magazzino da regolarizzare
+DoliDeskUsedForDoliField = Sensori e meteo
+DoliDeskNotInstalledOrDisabled = Non installato o disattivato
+DoliDeskSuiteOptional = doliDesk funziona anche senza questi moduli. Quando sono attivi, aggiungono le loro sezioni alle pagine di doliDesk.

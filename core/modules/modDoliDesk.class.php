@@ -1,0 +1,185 @@
+<?php
+/* Copyright (C) 2004-2018	Laurent Destailleur			<eldy@users.sourceforge.net>
+ * Copyright (C) 2018-2019	Nicolas ZABOURI				<info@inovea-conseil.com>
+ * Copyright (C) 2019-2024	Frédéric France				<frederic.france@free.fr>
+ * Copyright (C) 2026		Luigi Grillo - doliFarm.com	<info@dolifarm.com>
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/**
+ * 	\defgroup   dolidesk     Module DoliDesk
+ *  \brief      DoliDesk module descriptor: simple pages over the standard objects of Dolibarr
+ *
+ *  \file       htdocs/custom/dolidesk/core/modules/modDoliDesk.class.php
+ *  \ingroup    dolidesk
+ *  \brief      Description and activation file for module DoliDesk
+ */
+include_once DOL_DOCUMENT_ROOT.'/core/modules/DolibarrModules.class.php';
+
+
+/**
+ *  Description and activation class for module DoliDesk
+ */
+class modDoliDesk extends DolibarrModules
+{
+	/**
+	 * Constructor. Define names, constants, directories, boxes, permissions
+	 *
+	 * @param DoliDB $db Database handler
+	 */
+	public function __construct($db)
+	{
+		global $conf;
+
+		$this->db = $db;
+
+		// Id for module (must be unique).
+		// TODO Provisional id in the common range (> 500000, not for distribution): replace with the id reserved on
+		// https://wiki.dolibarr.org/index.php/List_of_modules_id before the publication on DoliStore
+		$this->numero = 500040;
+
+		// Key text used to identify module (for permissions, menus, etc...)
+		$this->rights_class = 'dolidesk';
+
+		// Family can be 'base' (core modules),'crm','financial','hr','projects','products','ecm','technic' (transverse modules),'interface' (link with external tools),'other','...'
+		$this->family = "crm";
+
+		// Module position in the family on 2 digits ('01', '10', '20', ...)
+		$this->module_position = '90';
+
+		// Module label (no space allowed), used if translation string 'ModuleDoliDeskName' not found
+		$this->name = preg_replace('/^mod/i', '', get_class($this));
+
+		// Module description, used if translation string 'ModuleDoliDeskDesc' not found
+		$this->description = "Simple pages for contacts and logistics over the standard objects of Dolibarr";
+		// Used only if file README.md and README-LL.md not found.
+		$this->descriptionlong = "Simple pages for contacts and logistics over the standard objects of Dolibarr";
+
+		// Author
+		$this->editor_name = 'doliFarm.com';
+		$this->editor_url = 'https://www.dolifarm.com';		// Must be an external online web site
+		$this->editor_squarred_logo = '';
+
+		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
+		$this->version = '0.1.0';
+
+		// Key used in llx_const table to save module status enabled/disabled
+		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
+
+		// Font awesome picto of the module
+		$this->picto = 'fa-address-book';
+
+		// Features supported by module
+		$this->module_parts = array(
+			'triggers' => 0,
+			'login' => 0,
+			'substitutions' => 0,
+			'menus' => 0,
+			'tpl' => 0,
+			'barcode' => 0,
+			'models' => 0,
+			'printing' => 0,
+			'theme' => 0,
+			'css' => array(),
+			'js' => array(),
+			'hooks' => array(),
+			'moduleforexternal' => 0,
+			'websitetemplates' => 0,
+			'captcha' => 0
+		);
+
+		// Data directories to create when module is enabled
+		$this->dirs = array();
+
+		// Config pages
+		$this->config_page_url = array("setup.php@dolidesk");
+
+		// Dependencies: none, doliDesk works with the standard modules of Dolibarr only
+		$this->hidden = false;
+		$this->depends = array();
+		$this->requiredby = array();
+		$this->conflictwith = array();
+
+		// The language file dedicated to the module
+		$this->langfiles = array("dolidesk@dolidesk");
+
+		// Prerequisites
+		$this->phpmin = array(8, 2); // Minimum version of PHP required by module
+		$this->need_dolibarr_version = array(23, 0); // Minimum version of Dolibarr required by module (tested on 23 and 24)
+		$this->need_javascript_ajax = 0;
+
+		// Messages at activation
+		$this->warnings_activation = array();
+		$this->warnings_activation_ext = array();
+
+		// Constants
+		$this->const = array();
+
+		if (!isModEnabled("dolidesk")) {
+			$conf->dolidesk = new stdClass();
+			$conf->dolidesk->enabled = 0;
+		}
+
+		// New tabs
+		$this->tabs = array();
+
+		// Dictionaries
+		$this->dictionaries = array();
+
+		// Boxes/Widgets
+		$this->boxes = array();
+
+		// Cronjobs
+		$this->cronjobs = array();
+
+		// Permissions: doliDesk uses the permissions of the standard modules (third parties, products, stock, shipments)
+		$this->rights = array();
+
+		// Menus: added by the next phases
+		$this->menu = array();
+	}
+
+	/**
+	 *  Function called when module is enabled.
+	 *  The init function add constants, boxes, permissions and menus (defined in constructor) into Dolibarr database.
+	 *  It also creates data directories
+	 *
+	 *  @param      string  $options    Options when enabling module ('', 'noboxes')
+	 *  @return     int<-1,1>          	1 if OK, <=0 if KO
+	 */
+	public function init($options = '')
+	{
+		// Permissions
+		$this->remove($options);
+
+		$sql = array();
+
+		return $this->_init($sql, $options);
+	}
+
+	/**
+	 *	Function called when module is disabled.
+	 *	Remove from database constants, boxes and permissions from Dolibarr database.
+	 *	Data directories are not deleted
+	 *
+	 *	@param	string		$options	Options when enabling module ('', 'noboxes')
+	 *	@return	int<-1,1>				1 if OK, <=0 if KO
+	 */
+	public function remove($options = '')
+	{
+		$sql = array();
+		return $this->_remove($sql, $options);
+	}
+}

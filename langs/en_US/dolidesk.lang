@@ -1,0 +1,40 @@
+# Copyright (C) 2026 Luigi Grillo - doliFarm.com <info@dolifarm.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+#
+# Generic
+#
+ModuleDoliDeskName = doliDesk
+ModuleDoliDeskDesc = Simple pages for contacts and logistics over the standard objects of Dolibarr
+
+#
+# Admin page
+#
+DoliDeskSetup = doliDesk setup
+DoliDeskSetupPage = doliDesk adds simple pages over the standard objects of Dolibarr (third parties, contacts, products, stock, lots, shipments). It uses their data and their permissions: nothing is copied. The full pages of Dolibarr stay available.
+DoliDeskStandardModules = Standard modules of Dolibarr
+DoliDeskUsedFor = Used for
+DoliDeskUsedForContacts = Contacts: companies, organisations and people
+DoliDeskUsedForRoles = Roles of the contacts (customer, supplier, contractor, ...)
+DoliDeskUsedForProducts = Products and services
+DoliDeskUsedForStock = Stock, movements, warehouses, inventories, replenishment
+DoliDeskUsedForLots = Lots and expiry dates
+DoliDeskUsedForShipments = Orders to ship and shipments
+DoliDeskSuiteModules = Modules of the doliFarm suite (optional)
+DoliDeskUsedForDoliFarm = Managed farms, farm dossier, plots, organic certificates
+DoliDeskUsedForDoliTrace = Production plans, origin of the lots, stock rows to regularise
+DoliDeskUsedForDoliField = Sensors and weather
+DoliDeskNotInstalledOrDisabled = Not installed or disabled
+DoliDeskSuiteOptional = doliDesk works without these modules. When they are enabled, they add their sections to the pages of doliDesk.

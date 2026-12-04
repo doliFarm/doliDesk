@@ -1,0 +1,15 @@
+# Generated packages
+/build/*.zip
+/bin/
+# Internal design documents
+/docs/
+# Editors and tools
+/.settings/
+/.buildpath
+/.project
+/.idea/
+/.vscode/
+/vendor/
+*.back
+*.bak
+*~
