@@ -12,6 +12,7 @@ Available now:
 
 - **Fill from VAT number**: in the card of a third party, a button next to the EU VAT number asks the VIES service of the European Commission for the name and address and fills the empty fields (street, zip, town, province).
 - **Italian e-invoicing fields** on the third parties: PEC address and SDI recipient code, checked before saving.
+- **Simple names**: "Contacts" and "Logistics" in the top menu, "People" for the contacts of the companies, and the Italian texts of stock and shipments that Dolibarr leaves in English. They are standard translation overrides, which the administrator can change, and each group can be turned off in the setup.
 
 Coming in the next versions:
 

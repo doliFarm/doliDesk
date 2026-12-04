@@ -58,3 +58,14 @@ DoliDeskViesNothingFilled = No field filled: the fields were not empty.
 DoliDeskViesInvalid = The VAT number %s is not active in VIES.
 DoliDeskViesUnavailable = The VIES service does not answer, try again later.
 DoliDeskViesNoEuVat = Enter a VAT number of a country of the European Union (with the code of the country or choosing the country first).
+
+# Names of the areas and translations (phase 2)
+DoliDeskLabels = Names and translations
+DoliDeskLabelsInUse = Texts in use
+DoliDeskSimpleNames = Simple names of the areas
+DoliDeskSimpleNamesHelp = Top menus "Contacts" (third parties) and "Logistics" (products, stock, shipments); the contacts of the companies become "People". Italian, English, French, Spanish.
+DoliDeskFixTranslations = Completed translations
+DoliDeskFixTranslationsHelp = Italian texts of stock, shipments, lots and receptions left in English by Dolibarr; on the page "New shipment" without an order, a link to the orders to ship.
+DoliDeskLabelsAdded = %s texts added
+DoliDeskLabelsRemoved = %s texts removed
+DoliDeskLabelsNote = The texts are written in %s (tab of the overwritten translations), where you can change or delete them. A key you have already changed is left as it is; turning an option off removes only the texts of doliDesk you have not changed.

@@ -6,5 +6,8 @@
 - Third parties: button "Fill from VAT number" next to the VAT number in the card (VIES REST service of the European Commission, called only when the user presses the button): name, address, zip, town and province fill the empty fields.
 - Third parties: fields PEC (certified email) and SDI recipient code of the Italian e-invoicing (extrafields `dolidesk_pec`, `dolidesk_sdi`). The SDI code is saved in capitals without spaces; a wrong PEC or SDI code cancels the save (card, API, import).
 - Taken over from doliFarm 1.16 (where the fields were `dolifarm_pec` and `dolifarm_sdi`): doliFarm 1.17.0 moves the values to the new fields by itself.
+- Simple names of the areas (option, on by default): top menus "Contacts" for the third parties and "Logistics" for products, stock and shipments; the contacts of the companies become "People" (Italian, English, French, Spanish).
+- Completed translations (option, on by default): 49 Italian texts of stock, shipments, lots and receptions left in English by Dolibarr; the page "New shipment" opened without an order explains where shipments are created and links to the orders to ship.
+- The texts are rows of the standard translation overrides (Setup > Translation): a key already changed by the administrator is left as it is; turning an option off or disabling the module removes only the texts of doliDesk still unchanged.
 - Licence GPL v3 or later.
 - Provisional module id 500040, to replace with the reserved id before the publication on DoliStore.

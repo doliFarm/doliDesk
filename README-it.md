@@ -12,6 +12,7 @@ Già disponibili:
 
 - **Compila dalla P.IVA**: nella scheda di un terzo, un pulsante accanto alla partita IVA chiede al servizio VIES della Commissione europea nome e indirizzo e compila i campi vuoti (indirizzo, CAP, comune, provincia).
 - **Campi della fatturazione elettronica** sui terzi: PEC e codice destinatario SDI, controllati prima del salvataggio.
+- **Nomi semplici**: "Contatti" e "Logistica" nel menu superiore, "Persone" per i contatti delle aziende, e i testi di magazzino e spedizioni che Dolibarr lascia in inglese. Sono traduzioni sovrascritte standard, modificabili dall'amministratore, e ogni gruppo si può spegnere nelle impostazioni.
 
 Nelle prossime versioni:
 

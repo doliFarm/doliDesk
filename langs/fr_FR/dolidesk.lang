@@ -58,3 +58,14 @@ DoliDeskViesNothingFilled = Aucun champ rempli : les champs n'étaient pas vides
 DoliDeskViesInvalid = Le numéro de TVA %s n'est pas actif dans VIES.
 DoliDeskViesUnavailable = Le service VIES ne répond pas, réessayer plus tard.
 DoliDeskViesNoEuVat = Indiquer un numéro de TVA d'un pays de l'Union européenne (avec le code du pays ou en choisissant d'abord le pays).
+
+# Names of the areas and translations (phase 2)
+DoliDeskLabels = Noms et traductions
+DoliDeskLabelsInUse = Textes utilisés
+DoliDeskSimpleNames = Noms simples des espaces
+DoliDeskSimpleNamesHelp = Menus du haut « Contacts » (tiers) et « Logistique » (produits, stocks, expéditions) ; les contacts des sociétés deviennent « Personnes ». Italien, anglais, français, espagnol.
+DoliDeskFixTranslations = Traductions complétées
+DoliDeskFixTranslationsHelp = Textes italiens de stock, expéditions, lots et réceptions laissés en anglais par Dolibarr ; sur la page « Nouvelle expédition » sans commande, un lien vers les commandes à expédier.
+DoliDeskLabelsAdded = %s textes ajoutés
+DoliDeskLabelsRemoved = %s textes retirés
+DoliDeskLabelsNote = Les textes sont écrits dans %s (onglet des traductions surchargées), où vous pouvez les modifier ou les supprimer. Une clé déjà modifiée reste telle quelle ; désactiver une option retire seulement les textes de doliDesk non modifiés.

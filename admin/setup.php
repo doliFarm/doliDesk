@@ -58,6 +58,7 @@ if (!$res) {
 // Libraries
 require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 require_once '../lib/dolidesk.lib.php';
+require_once '../lib/dolidesk_i18n.lib.php';
 
 /**
  * @var Conf $conf
@@ -76,14 +77,37 @@ if (!$user->admin) {
 }
 
 // Parameters
+$action = GETPOST('action', 'aZ09');
 $backtopage = GETPOST('backtopage', 'alpha');
+$i18ngroups = array(
+	'DOLIDESK_SIMPLE_NAMES' => array('DoliDeskSimpleNames', 'DoliDeskSimpleNamesHelp'),
+	'DOLIDESK_FIX_TRANSLATIONS' => array('DoliDeskFixTranslations', 'DoliDeskFixTranslationsHelp'),
+);
 
 
 /*
  * Actions
  */
 
-// None yet: the options arrive with the next phases
+// Option on: the texts are written in the translation overrides; off: the texts of doliDesk not changed by the administrator are deleted
+if (in_array($action, array('i18non', 'i18noff'), true)) {
+	$group = GETPOST('group', 'aZ09');
+	if (isset($i18ngroups[$group])) {
+		$db->begin();
+		$on = ($action == 'i18non');
+		$res = dolibarr_set_const($db, $group, ($on ? '1' : '0'), 'chaine', 0, '', $conf->entity);
+		$nb = ($res > 0 ? ($on ? dolideskI18nApply($db, $group) : dolideskI18nRemove($db, $group)) : -1);
+		if ($nb >= 0) {
+			$db->commit();
+			setEventMessages($langs->trans($on ? 'DoliDeskLabelsAdded' : 'DoliDeskLabelsRemoved', $nb), null, 'mesgs');
+		} else {
+			$db->rollback();
+			setEventMessages($db->lasterror(), null, 'errors');
+		}
+	}
+	header('Location: '.$_SERVER['PHP_SELF']);
+	exit;
+}
 
 
 /*
@@ -105,6 +129,28 @@ $head = dolideskAdminPrepareHead();
 print dol_get_fiche_head($head, 'settings', $langs->trans($title), -1, 'fa-address-book');
 
 print '<span class="opacitymedium">'.$langs->trans("DoliDeskSetupPage").'</span><br><br>';
+
+// Names of the areas and translations
+print '<div class="div-table-responsive-no-min">';
+print '<table class="noborder centpercent">';
+print '<tr class="liste_titre">';
+print '<td>'.$langs->trans("DoliDeskLabels").'</td>';
+print '<td class="center">'.$langs->trans("DoliDeskLabelsInUse").'</td>';
+print '<td class="center">'.$langs->trans("Status").'</td>';
+print '</tr>';
+foreach ($i18ngroups as $group => $def) {
+	$on = (getDolGlobalString($group, '1') === '1');
+	print '<tr class="oddeven">';
+	print '<td>'.$langs->trans($def[0]).'<br><span class="opacitymedium small">'.$langs->trans($def[1]).'</span></td>';
+	print '<td class="center">'.dolideskI18nCount($db, $group).'</td>';
+	print '<td class="center"><a class="reposition" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?action='.($on ? 'i18noff' : 'i18non').'&group='.$group.'&token='.newToken()).'">';
+	print ($on ? img_picto($langs->trans("Enabled"), 'switch_on') : img_picto($langs->trans("Disabled"), 'switch_off'));
+	print '</a></td>';
+	print '</tr>';
+}
+print '</table>';
+print '</div>';
+print '<span class="opacitymedium">'.$langs->trans("DoliDeskLabelsNote", '<a href="'.DOL_URL_ROOT.'/admin/translation.php?mode=overwrite">'.$langs->trans("Translation").'</a>').'</span><br><br>';
 
 // Standard modules used by the simple pages
 print '<div class="div-table-responsive-no-min">';

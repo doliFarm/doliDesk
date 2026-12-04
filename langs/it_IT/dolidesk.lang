@@ -58,3 +58,14 @@ DoliDeskViesNothingFilled = Nessun campo compilato: i campi erano già pieni.
 DoliDeskViesInvalid = La partita IVA %s non risulta attiva in VIES.
 DoliDeskViesUnavailable = Il servizio VIES non risponde, riprovare più tardi.
 DoliDeskViesNoEuVat = Indicare una partita IVA di un paese dell'Unione europea (con il codice del paese o scegliendo prima il paese).
+
+# Names of the areas and translations (phase 2)
+DoliDeskLabels = Nomi e traduzioni
+DoliDeskLabelsInUse = Testi in uso
+DoliDeskSimpleNames = Nomi semplici delle aree
+DoliDeskSimpleNamesHelp = Menu superiori "Contatti" (soggetti terzi) e "Logistica" (prodotti, scorte, spedizioni); i contatti delle aziende diventano "Persone". Italiano, inglese, francese, spagnolo.
+DoliDeskFixTranslations = Traduzioni completate
+DoliDeskFixTranslationsHelp = Testi di magazzino, spedizioni, lotti e ricezioni lasciati in inglese da Dolibarr; nella pagina "Nuova spedizione" senza ordine, collegamento agli ordini da spedire.
+DoliDeskLabelsAdded = %s testi aggiunti
+DoliDeskLabelsRemoved = %s testi tolti
+DoliDeskLabelsNote = I testi sono scritti in %s (scheda delle traduzioni sovrascritte), dove si possono modificare o eliminare. Una chiave già modificata resta com'è; spegnendo un'opzione si tolgono solo i testi di doliDesk non modificati.

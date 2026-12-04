@@ -126,8 +126,11 @@ class modDoliDesk extends DolibarrModules
 		$this->warnings_activation = array();
 		$this->warnings_activation_ext = array();
 
-		// Constants
-		$this->const = array();
+		// Constants: options of the setup, on by default, kept when the module is disabled (the choice of the administrator stays)
+		$this->const = array(
+			1 => array('DOLIDESK_SIMPLE_NAMES', 'chaine', '1', 'Simple names of the areas: Contacts, People, Logistics', 0, 'current', 0),
+			2 => array('DOLIDESK_FIX_TRANSLATIONS', 'chaine', '1', 'Translations of stock, shipments and lots completed', 0, 'current', 0),
+		);
 
 		if (!isModEnabled("dolidesk")) {
 			$conf->dolidesk = new stdClass();
@@ -184,7 +187,20 @@ class modDoliDesk extends DolibarrModules
 
 		$sql = array();
 
-		return $this->_init($sql, $options);
+		$result = $this->_init($sql, $options);
+		if ($result <= 0) {
+			return $result;
+		}
+
+		// Simple names and completed translations, per the options of the setup (on at the first activation)
+		dol_include_once('/dolidesk/lib/dolidesk_i18n.lib.php');
+		foreach (array_keys(dolideskI18nGroups()) as $group) {
+			if (getDolGlobalString($group, '1') === '1' && dolideskI18nApply($this->db, $group) < 0) {
+				$this->error = $this->db->lasterror();
+				return -1;
+			}
+		}
+		return $result;
 	}
 
 	/**
@@ -197,6 +213,10 @@ class modDoliDesk extends DolibarrModules
 	 */
 	public function remove($options = '')
 	{
+		// Texts added in the translation overrides and not changed by the administrator
+		dol_include_once('/dolidesk/lib/dolidesk_i18n.lib.php');
+		dolideskI18nRemove($this->db);
+
 		$sql = array();
 		return $this->_remove($sql, $options);
 	}
