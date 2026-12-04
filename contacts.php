@@ -227,13 +227,10 @@ foreach (array('search_all' => 'search_all', 'type' => 'search_type', 'role' => 
 	}
 }
 
-// Buttons: add a company or a person (the guided creation from the VAT number arrives with the next version)
+// Buttons: add a contact (guided page: company from the VAT number, duplicates, roles, contact person; or a person)
 $newbuttons = '';
-if ($user->hasRight('societe', 'creer')) {
-	$newbuttons .= dolGetButtonTitle($langs->trans('DoliDeskNewCompany'), '', 'fa fa-plus-circle', DOL_URL_ROOT.'/societe/card.php?action=create&backtopage='.urlencode($_SERVER['PHP_SELF']));
-}
-if ($user->hasRight('societe', 'contact', 'creer')) {
-	$newbuttons .= dolGetButtonTitle($langs->trans('DoliDeskNewPerson'), '', 'fa fa-user-plus', DOL_URL_ROOT.'/contact/card.php?action=create&backtopage='.urlencode($_SERVER['PHP_SELF']));
+if ($user->hasRight('societe', 'creer') || $user->hasRight('societe', 'contact', 'creer')) {
+	$newbuttons .= dolGetButtonTitle($langs->trans('DoliDeskAddContact'), '', 'fa fa-plus-circle', dol_buildpath('/dolidesk/newcontact.php', 1));
 }
 if ($user->hasRight('societe', 'export') && $nbtotal > 0) {
 	$newbuttons .= dolGetButtonTitle($langs->trans('DoliDeskExportCsv'), '', 'fa fa-file-csv', $_SERVER['PHP_SELF'].'?action=exportcsv&token='.newToken().'&sortfield='.urlencode($sortfield).'&sortorder='.urlencode($sortorder).$param);

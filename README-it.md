@@ -16,9 +16,11 @@ Già disponibili:
 
 - **Contatti in un solo elenco**: aziende, enti e persone con una ricerca unica, filtri per ruolo (cliente, potenziale, fornitore, tag), commerciale e comune, i dati da completare e i possibili duplicati, esportazione CSV.
 
+- **Aggiungi contatto**: una pagina guidata breve per un'azienda (partita IVA e dati da VIES, possibili duplicati, ruoli, referente) o una persona.
+- **Ruoli come tag**: un albero "Ruoli" nei tag dei terzi (Partner, Consulente, Ente pubblico; gli altri moduli aggiungono i loro), utilizzabile su qualsiasi terzo.
+
 Nelle prossime versioni:
 
-- Nuovo contatto dalla partita IVA, con controllo dei duplicati prima della creazione.
 - Scheda semplice del contatto con ruoli, persone, recapiti e collegamento alla scheda completa.
 - Scorte e lotti in una sola pagina (per prodotto, per lotto, per magazzino), ordini da spedire, rettifiche manuali con causale.
 

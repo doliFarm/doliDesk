@@ -175,6 +175,20 @@ class modDoliDesk extends DolibarrModules
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=companies,fk_leftmenu=dolidesk_contacts',
 			'type' => 'left',
+			'titre' => 'DoliDeskAddContact',
+			'mainmenu' => 'companies',
+			'leftmenu' => 'dolidesk_contacts_new',
+			'url' => '/dolidesk/newcontact.php',
+			'langs' => 'dolidesk@dolidesk',
+			'position' => 0,
+			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("societe")',
+			'perms' => '$user->hasRight("societe", "creer") || $user->hasRight("societe", "contact", "creer")',
+			'target' => '',
+			'user' => 0,
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=companies,fk_leftmenu=dolidesk_contacts',
+			'type' => 'left',
 			'titre' => 'DoliDeskToComplete',
 			'mainmenu' => 'companies',
 			'leftmenu' => 'dolidesk_contacts_tocomplete',
@@ -217,11 +231,13 @@ class modDoliDesk extends DolibarrModules
 		include_once DOL_DOCUMENT_ROOT.'/core/class/extrafields.class.php';
 		$extrafields = new ExtraFields($this->db);
 		$fields = array(
-			array('dolidesk_pec', 'DoliDeskPec', 'mail', 990, '255', 'DoliDeskPecHelp'),
-			array('dolidesk_sdi', 'DoliDeskSdi', 'varchar', 991, '7', 'DoliDeskSdiHelp'),
+			array('dolidesk_pec', 'DoliDeskPec', 'mail', 990, '255', 'DoliDeskPecHelp', '1'),
+			array('dolidesk_sdi', 'DoliDeskSdi', 'varchar', 991, '7', 'DoliDeskSdiHelp', '1'),
+			// Date of the check of the VAT number on VIES, written by the page "Add contact": shown, not editable
+			array('dolidesk_vies_date', 'DoliDeskViesDate', 'datetime', 992, '', 'DoliDeskViesDateHelp', '5'),
 		);
 		foreach ($fields as $def) {
-			$result = $extrafields->addExtraField($def[0], $def[1], $def[2], $def[3], $def[4], 'thirdparty', 0, 0, '', '', 1, '', '1', $def[5], '', '', 'dolidesk@dolidesk', 'isModEnabled("dolidesk")');
+			$result = $extrafields->addExtraField($def[0], $def[1], $def[2], $def[3], $def[4], 'thirdparty', 0, 0, '', '', 1, '', $def[6], $def[5], '', '', 'dolidesk@dolidesk', 'isModEnabled("dolidesk")');
 			if ($result < 0) {
 				$this->error = $extrafields->error;
 				return -1;
@@ -236,6 +252,23 @@ class modDoliDesk extends DolibarrModules
 		$result = $this->_init($sql, $options);
 		if ($result <= 0) {
 			return $result;
+		}
+
+		// Roles of the third parties: tree "Roles" in the customer tags, created at the first activation with general roles
+		// (other modules add their own). A tree deleted by the administrator is created again only if the setting is lost.
+		dol_include_once('/dolidesk/lib/dolidesk_roles.lib.php');
+		if (isModEnabled('category')) {
+			include_once DOL_DOCUMENT_ROOT.'/categories/class/categorie.class.php';
+			$tree = new Categorie($this->db);
+			if (getDolGlobalInt('DOLIDESK_ROLES_CATEGORY') <= 0 || $tree->fetch(getDolGlobalInt('DOLIDESK_ROLES_CATEGORY')) <= 0) {
+				global $user, $langs;
+				$langs->load('dolidesk@dolidesk');
+				$labels = array($langs->transnoentities('DoliDeskRolePartner'), $langs->transnoentities('DoliDeskRoleConsultant'), $langs->transnoentities('DoliDeskRolePublicBody'));
+				if (dolideskRolesEnsure($this->db, $user, $labels) < 0) {
+					$this->error = 'Roles tree';
+					return -1;
+				}
+			}
 		}
 
 		// Simple names and completed translations, per the options of the setup (on at the first activation)

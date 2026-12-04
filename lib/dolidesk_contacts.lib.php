@@ -313,3 +313,153 @@ function dolideskContactLinks($db, $socids, $max = 2)
 	}
 	return $out;
 }
+
+/**
+ * Name of a company without the legal form and the usual words, for the comparison of possible duplicates
+ *
+ * @param	string	$name	Name
+ * @return	string			Normalised name (lower case, letters and digits, single spaces)
+ */
+function dolideskNormaliseName($name)
+{
+	$name = dol_strtolower(dol_string_unaccent((string) $name));
+	$name = (string) preg_replace('/[^a-z0-9]+/', ' ', $name);
+	$common = array('s', 'r', 'l', 'p', 'a', 'n', 'c', 'srl', 'spa', 'sas', 'snc', 'ss', 'semplice', 'societa', 'agricola', 'azienda', 'az', 'agr', 'soc', 'coop', 'cooperativa', 'ditta', 'di', 'la', 'il', 'e');
+	$words = array_diff(explode(' ', trim((string) preg_replace('/\s+/', ' ', $name))), $common);
+	return trim(implode(' ', $words));
+}
+
+/**
+ * Existing third parties or contacts that look like the one being added
+ *
+ * Companies: same VAT number (with or without the country code), same tax code, or a similar name. People: same email or same
+ * first and last name. Only the records the user can see (entity, sales representative, private contacts).
+ *
+ * @param	DoliDB	$db			Database handler
+ * @param	User	$user		Current user
+ * @param	string	$kind		'company' or 'person'
+ * @param	array<string,string>	$data	vat, cf, name (company); email, lastname, firstname (person)
+ * @return	array<int,array{id:int,name:string,town:string,url:string,reason:string,exact:bool}>
+ */
+function dolideskFindDuplicates($db, $user, $kind, $data)
+{
+	global $langs;
+
+	$out = array();
+	$prefix = $db->prefix();
+	$seeall = $user->hasRight('societe', 'client', 'voir');
+	if ($kind == 'company') {
+		if (!$user->hasRight('societe', 'lire')) {
+			return $out;
+		}
+		$conds = array();
+		$vat = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', (string) ($data['vat'] ?? '')));
+		$vatnumber = (string) preg_replace('/^[A-Z]{2}(?=[0-9])/', '', $vat);
+		if (strlen($vatnumber) >= 5) {
+			// Same number with or without the country code
+			$conds['vat'] = "UPPER(REPLACE(s.tva_intra, ' ', '')) IN ('".$db->escape($vatnumber)."', '".$db->escape($vat)."')";
+			$conds['vat'] .= " OR UPPER(REPLACE(s.tva_intra, ' ', '')) LIKE '__".$db->escape($db->escapeforlike($vatnumber))."'";
+		}
+		$cf = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', (string) ($data['cf'] ?? '')));
+		if (strlen($cf) >= 5) {
+			$conds['cf'] = "UPPER(REPLACE(s.idprof4, ' ', '')) = '".$db->escape($cf)."'";
+		}
+		$norm = dolideskNormaliseName($data['name'] ?? '');
+		$longest = '';
+		foreach (explode(' ', $norm) as $w) {
+			if (strlen($w) > strlen($longest)) {
+				$longest = $w;
+			}
+		}
+		if (strlen($longest) >= 3) {
+			$conds['name'] = "LOWER(s.nom) LIKE '%".$db->escape($db->escapeforlike($longest))."%'";
+		}
+		if (empty($conds)) {
+			return $out;
+		}
+		$sql = "SELECT s.rowid, s.nom, s.town, s.tva_intra, s.idprof4 FROM ".$prefix."societe as s";
+		$sql .= " WHERE s.entity IN (".getEntity('societe').") AND ((".implode(") OR (", $conds)."))";
+		if (!$seeall) {
+			$sql .= " AND EXISTS (SELECT 1 FROM ".$prefix."societe_commerciaux as sc WHERE sc.fk_soc = s.rowid AND sc.fk_user = ".((int) $user->id).")";
+		}
+		$sql .= " ORDER BY s.nom".$db->plimit(50);
+		$resql = $db->query($sql);
+		while ($resql && ($obj = $db->fetch_object($resql))) {
+			$ovat = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', (string) $obj->tva_intra));
+			$reason = '';
+			$exact = false;
+			if (isset($conds['vat']) && $ovat !== '' && preg_replace('/^[A-Z]{2}(?=[0-9])/', '', $ovat) === $vatnumber) {
+				$reason = $langs->transnoentities('DoliDeskDupSameVat');
+				$exact = true;
+			} elseif (isset($conds['cf']) && strtoupper(str_replace(' ', '', (string) $obj->idprof4)) === $cf) {
+				$reason = $langs->transnoentities('DoliDeskDupSameCf');
+				$exact = true;
+			} elseif ($norm !== '') {
+				$onorm = dolideskNormaliseName($obj->nom);
+				similar_text($norm, $onorm, $percent);
+				if ($onorm === $norm || $percent >= 80 || ($onorm !== '' && (str_contains($onorm, $norm) || str_contains($norm, $onorm)))) {
+					$reason = $langs->transnoentities('DoliDeskDupSimilarName');
+				}
+			}
+			if ($reason !== '') {
+				$out[] = array('id' => (int) $obj->rowid, 'name' => (string) $obj->nom, 'town' => (string) $obj->town, 'url' => DOL_URL_ROOT.'/societe/card.php?socid='.((int) $obj->rowid), 'reason' => $reason, 'exact' => $exact);
+			}
+		}
+	} else {
+		if (!$user->hasRight('societe', 'contact', 'lire')) {
+			return $out;
+		}
+		$conds = array();
+		$email = trim((string) ($data['email'] ?? ''));
+		if ($email !== '' && isValidEmail($email)) {
+			$conds['email'] = "LOWER(p.email) = '".$db->escape(dol_strtolower($email))."'";
+		}
+		$lastname = trim((string) ($data['lastname'] ?? ''));
+		$firstname = trim((string) ($data['firstname'] ?? ''));
+		if ($lastname !== '') {
+			$conds['name'] = "LOWER(TRIM(p.lastname)) = '".$db->escape(dol_strtolower($lastname))."' AND LOWER(TRIM(COALESCE(p.firstname, ''))) = '".$db->escape(dol_strtolower($firstname))."'";
+		}
+		if (empty($conds)) {
+			return $out;
+		}
+		$sql = "SELECT p.rowid, p.lastname, p.firstname, p.email, s.nom as socname, COALESCE(NULLIF(p.town, ''), s.town) as town FROM ".$prefix."socpeople as p";
+		$sql .= " LEFT JOIN ".$prefix."societe as s ON s.rowid = p.fk_soc";
+		$sql .= " WHERE p.entity IN (".getEntity('contact').") AND (p.priv = 0 OR p.fk_user_creat = ".((int) $user->id).")";
+		$sql .= " AND ((".implode(") OR (", $conds)."))";
+		if (!$seeall) {
+			$sql .= " AND (p.fk_soc IS NULL OR EXISTS (SELECT 1 FROM ".$prefix."societe_commerciaux as sc WHERE sc.fk_soc = p.fk_soc AND sc.fk_user = ".((int) $user->id)."))";
+		}
+		$sql .= " ORDER BY p.lastname".$db->plimit(20);
+		$resql = $db->query($sql);
+		while ($resql && ($obj = $db->fetch_object($resql))) {
+			$same = ($email !== '' && dol_strtolower((string) $obj->email) === dol_strtolower($email));
+			$out[] = array(
+				'id' => (int) $obj->rowid,
+				'name' => trim($obj->firstname.' '.$obj->lastname).((string) $obj->socname !== '' ? ' ('.$obj->socname.')' : ''),
+				'town' => (string) $obj->town,
+				'url' => DOL_URL_ROOT.'/contact/card.php?id='.((int) $obj->rowid),
+				'reason' => $langs->transnoentities($same ? 'DoliDeskDupSameEmail' : 'DoliDeskDupSameName'),
+				'exact' => $same,
+			);
+		}
+	}
+	return array_slice($out, 0, 10);
+}
+
+/**
+ * Row of a creation form with a text input
+ *
+ * @param	string	$label		Label (translated)
+ * @param	string	$name		Name and id of the field
+ * @param	string	$value		Value
+ * @param	string	$more		More attributes of the input
+ * @param	bool	$required	Required field
+ * @param	string	$morecss	CSS class of the input
+ * @return	string				HTML
+ */
+function dolideskFormRow($label, $name, $value, $more = '', $required = false, $morecss = 'minwidth300')
+{
+	$out = '<tr><td class="titlefieldcreate'.($required ? ' fieldrequired' : '').'"><label for="'.$name.'">'.$label.'</label></td>';
+	$out .= '<td><input type="text" class="'.$morecss.'" name="'.$name.'" id="'.$name.'" value="'.dol_escape_htmltag($value).'"'.$more.'></td></tr>';
+	return $out;
+}
