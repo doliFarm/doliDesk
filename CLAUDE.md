@@ -29,6 +29,7 @@ Modulo esterno Dolibarr con **pagine semplici sopra gli oggetti standard** (terz
 
 - Stile Dolibarr: tab, `GETPOST()`/`GETPOSTINT()`, `$db->escape()` e `(int)`, `$user->hasRight()`, `getDolGlobalString()`/`getDolGlobalInt()`, `dolibarr_set_const()`, `dol_syslog()`, token CSRF sui form, `restrictedArea()` o controllo equivalente.
 - Verifica della sintassi (Git Bash): `cd /c/dolibarr/docker-php8 && MSYS_NO_PATHCONV=1 docker compose exec -T web php -l /var/www/html/custom/dolidesk/<file>`.
+- Controllo di stile con il ruleset di Dolibarr 24 prima di ogni commit: strumenti in `C:\dolibarr\tools\codesniffer`, copiati nel container con `docker compose cp "C:/dolibarr/tools/codesniffer" web:/opt/` (da ripetere se il container viene ricreato), poi `MSYS_NO_PATHCONV=1 docker compose exec -T web php /opt/codesniffer/phpcs.phar --standard=/opt/codesniffer/ruleset-custom.xml /var/www/html/custom/dolidesk`. `ruleset-custom.xml` = regole ufficiali senza l'esclusione di `htdocs/custom`.
 - Niente file di debug, niente scritture in `/tmp`.
 
 ## Git
