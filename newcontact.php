@@ -272,7 +272,7 @@ $form = new Form($db);
 $formcompany = new FormCompany($db);
 $title = $langs->trans('DoliDeskAddContact');
 
-llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js'), array('/dolidesk/css/dolidesk.css'), '', 'mod-dolidesk page-newcontact dolidesk-look');
+llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js?v='.filemtime(__DIR__.'/js/dolidesk.js')), array('/dolidesk/css/dolidesk.css?v='.filemtime(__DIR__.'/css/dolidesk.css')), '', 'mod-dolidesk page-newcontact dolidesk-look');
 
 $linkback = '<a href="'.dol_buildpath('/dolidesk/contacts.php', 1).'">'.img_picto('', 'back', 'class="pictofixedwidth"').$langs->trans('DoliDeskBackToContacts').'</a>';
 print load_fiche_titre($title, $linkback, 'contact');

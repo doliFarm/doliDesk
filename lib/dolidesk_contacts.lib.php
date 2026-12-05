@@ -101,16 +101,29 @@ function dolideskContactsSql($db, $user, $filters, $hookroles = array())
 		} elseif ($role == 'supplier') {
 			$rolecompany = ' AND s.fournisseur = 1';
 		} elseif (preg_match('/^cat_(\d+)$/', $role, $reg)) {
+			// One role per name: the tags with the same name in the trees of customers, suppliers and contacts
 			$categories = dolideskContactCategories($db);
 			$catid = (int) $reg[1];
 			if (isset($categories[$catid])) {
-				$type = $categories[$catid]['type'];
-				if ($type == 2) {
-					$rolecompany = " AND EXISTS (SELECT 1 FROM ".$prefix."categorie_societe as cs WHERE cs.fk_soc = s.rowid AND cs.fk_categorie = ".$catid.")";
-				} elseif ($type == 1) {
-					$rolecompany = " AND EXISTS (SELECT 1 FROM ".$prefix."categorie_fournisseur as cf WHERE cf.fk_soc = s.rowid AND cf.fk_categorie = ".$catid.")";
-				} else {
-					$roleperson = " AND EXISTS (SELECT 1 FROM ".$prefix."categorie_contact as cc WHERE cc.fk_socpeople = p.rowid AND cc.fk_categorie = ".$catid.")";
+				$name = dol_strtolower(trim($categories[$catid]['label']));
+				$bytype = array(1 => array(), 2 => array(), 4 => array());
+				foreach ($categories as $id => $def) {
+					if (dol_strtolower(trim($def['label'])) === $name) {
+						$bytype[$def['type']][] = (int) $id;
+					}
+				}
+				$exists = array();
+				if (!empty($bytype[2])) {
+					$exists[] = "EXISTS (SELECT 1 FROM ".$prefix."categorie_societe as cs WHERE cs.fk_soc = s.rowid AND cs.fk_categorie IN (".implode(',', $bytype[2])."))";
+				}
+				if (!empty($bytype[1])) {
+					$exists[] = "EXISTS (SELECT 1 FROM ".$prefix."categorie_fournisseur as cf WHERE cf.fk_soc = s.rowid AND cf.fk_categorie IN (".implode(',', $bytype[1])."))";
+				}
+				if (!empty($exists)) {
+					$rolecompany = ' AND ('.implode(' OR ', $exists).')';
+				}
+				if (!empty($bytype[4])) {
+					$roleperson = " AND EXISTS (SELECT 1 FROM ".$prefix."categorie_contact as cc WHERE cc.fk_socpeople = p.rowid AND cc.fk_categorie IN (".implode(',', $bytype[4])."))";
 				}
 			}
 		} elseif (preg_match('/^hook_([a-z0-9_]+)$/', $role, $reg) && isset($hookroles[$reg[1]])) {

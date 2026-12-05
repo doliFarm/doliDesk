@@ -190,7 +190,7 @@ if ($action == 'exportcsv' && $sqlbase !== '') {
 $form = new Form($db);
 $title = $langs->trans('DoliDeskContacts');
 
-llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js'), array('/dolidesk/css/dolidesk.css'), '', 'mod-dolidesk page-contacts dolidesk-look');
+llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js?v='.filemtime(__DIR__.'/js/dolidesk.js')), array('/dolidesk/css/dolidesk.css?v='.filemtime(__DIR__.'/css/dolidesk.css')), '', 'mod-dolidesk page-contacts dolidesk-look');
 
 $nbtotal = 0;
 $rows = array();
@@ -258,15 +258,25 @@ $roleoptions = array('customer' => array($langs->trans('Customer'), 'blue'), 'pr
 foreach ($hookroles as $code => $def) {
 	$roleoptions['hook_'.$code] = array($def['label'], 'green');
 }
-// Categories (the root of the tree "Roles" is not a role); a name used in two trees shows the tree
+// Categories (the root of the tree "Roles" is not a role): one chip per name, also when the name is in the trees of
+// customers, suppliers and contacts (customer and supplier are already filters); the filter takes all of them
 $categories = dolideskContactCategories($db);
 unset($categories[getDolGlobalInt('DOLIDESK_ROLES_CATEGORY')]);
-$catnames = array_count_values(array_map(function ($def) {
-	return $def['label'];
-}, $categories));
-$cattypes = array(2 => 'DoliDeskCategoryTreeCustomers', 1 => 'DoliDeskCategoryTreeSuppliers', 4 => 'DoliDeskCategoryTreePeople');
+$rolegroups = array();
 foreach ($categories as $catid => $def) {
-	$roleoptions['cat_'.$catid] = array($def['label'].($catnames[$def['label']] > 1 ? ' ('.$langs->trans($cattypes[$def['type']] ?? 'Category').')' : ''), '');
+	$key = dol_strtolower(trim($def['label']));
+	if (!isset($rolegroups[$key])) {
+		$rolegroups[$key] = array('label' => $def['label'], 'ids' => array());
+	}
+	$rolegroups[$key]['ids'][] = (int) $catid;
+}
+foreach ($rolegroups as $group) {
+	$code = 'cat_'.$group['ids'][0];
+	// A link with the id of another tag of the same name (e.g. from the menu) turns on the same chip
+	if (preg_match('/^cat_(\d+)$/', $filters['role'], $reg) && in_array((int) $reg[1], $group['ids'], true)) {
+		$code = $filters['role'];
+	}
+	$roleoptions[$code] = array($group['label'], '');
 }
 $issueoptions = array('any' => $langs->trans('DoliDeskToComplete'));
 foreach ($issues as $code => $label) {
@@ -284,7 +294,7 @@ if ($limit != $conf->liste_limit) {
 }
 print '<div class="dd-card dd-filters">';
 print '<label class="dd-search">'.$langs->trans('DoliDeskSearchLabel');
-print '<input type="search" name="search_all" value="'.dol_escape_htmltag($filters['search_all']).'" placeholder="'.dol_escape_htmltag($langs->trans('DoliDeskSearchExample')).'" autofocus></label>';
+print '<input type="search" name="search_all" id="dd-search-all" data-results="dd-results" value="'.dol_escape_htmltag($filters['search_all']).'" placeholder="'.dol_escape_htmltag($langs->trans('DoliDeskSearchExample')).'" autofocus></label>';
 print '<div class="dd-chips">';
 print '<span class="dd-chips-label">'.$langs->trans('Type').'</span>';
 foreach (array('' => $langs->trans('All'), 'company' => $langs->trans('DoliDeskCompanies'), 'person' => $langs->trans('DoliDeskPeople')) as $code => $label) {
@@ -316,6 +326,8 @@ $sorturl = function ($field, $label) use ($param, $sortfield, $sortorder) {
 	$arrow = ($sortfield == $field ? (strtoupper($sortorder) == 'ASC' ? ' &#9650;' : ' &#9660;') : '');
 	return '<a href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?sortfield='.$field.'&sortorder='.$order.$param).'">'.$label.$arrow.'</a>';
 };
+// Results: refreshed while typing in the search (js/dolidesk.js), without reloading the page
+print '<div id="dd-results">';
 print '<div class="dd-card dd-table-wrap">';
 print '<table class="dd-table">';
 print '<colgroup><col style="width: 21%"><col style="width: 16%"><col style="width: 13%"><col style="width: 19%"><col style="width: 10%"><col style="width: 10%"><col style="width: 11%"></colgroup>';
@@ -390,6 +402,7 @@ if ($nbtotal > $limit) {
 	print_barre_liste('', $page, $_SERVER['PHP_SELF'], '&sortfield='.urlencode($sortfield).'&sortorder='.urlencode($sortorder).$param, $sortfield, $sortorder, '', count($rows), $nbtotal, '', 0, '', '', $limit, 1, 0, 1);
 	print '</div>';
 }
+print '</div>';
 
 llxFooter();
 $db->close();
