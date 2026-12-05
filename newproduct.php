@@ -195,39 +195,39 @@ if ($action == 'add' && $typology !== '') {
 $form = new Form($db);
 $formproduct = new FormProduct($db);
 $title = $langs->trans('DoliDeskNewProduct');
-llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolidesk page-newproduct');
+llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js?v='.filemtime(__DIR__.'/js/dolidesk.js')), array('/dolidesk/css/dolidesk.css?v='.filemtime(__DIR__.'/css/dolidesk.css')), '', 'mod-dolidesk page-newproduct dolidesk-look');
 
-$linkback = '<a href="'.dol_buildpath('/dolidesk/stock.php', 1).'">'.img_picto('', 'back', 'class="pictofixedwidth"').$langs->trans('DoliDeskBackToStock').'</a>';
-print load_fiche_titre($title, $linkback, 'product');
+// Header as in "Add contact": "Back to list" on the right, title, subtitle
+print '<div class="dd-topbar"><a class="dd-back" href="'.dol_buildpath('/dolidesk/stock.php', 1).'">'.$langs->trans('BackToList').'</a></div>';
+print '<div class="dd-header"><div>';
+print '<h1>'.dol_escape_htmltag($title).'</h1>';
+print '<p>'.$langs->trans('DoliDeskNewProductHelp').'</p>';
+print '</div></div>';
 
-print '<style>
-.dolidesk-typologies { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 8px 0 16px; }
-.dolidesk-typology { display: block; border: 1px solid var(--colortopbordertitle1, #ccc); border-radius: 8px; padding: 10px 14px; cursor: pointer; }
-.dolidesk-typology input { margin-right: 6px; }
-.dolidesk-typology.selected { box-shadow: 0 0 0 2px var(--colortextlink, #0a66c2) inset; }
-.dolidesk-typology .help { display: block; margin-top: 4px; }
-</style>';
 
 print '<form method="POST" id="dolidesk-newproduct" action="'.$_SERVER['PHP_SELF'].'">';
 print '<input type="hidden" name="token" value="'.newToken().'">';
 print '<input type="hidden" name="action" value="add">';
 
 // 1. Typology
-print load_fiche_titre('1. '.$langs->trans('DoliDeskWhatIsIt'), '', '');
+print '<div class="dd-card dd-section">';
+print '<div class="dd-section-head"><h2>1. '.$langs->trans('DoliDeskWhatIsIt').'</h2></div>';
 print '<div class="dolidesk-typologies">';
 foreach ($typologies as $code => $def) {
 	$def2 = dolideskTypologyDefaults($code);
 	print '<label class="dolidesk-typology'.($typology === $code ? ' selected' : '').'" data-type="'.$def2['type'].'" data-tosell="'.$def2['tosell'].'" data-tobuy="'.$def2['tobuy'].'" data-batch="'.$def2['batch'].'">';
 	print '<input type="radio" name="typology" value="'.$code.'"'.($typology === $code ? ' checked' : '').' required>';
 	print '<span class="fa '.$def[2].' pictofixedwidth"></span><strong>'.$langs->trans($def[0]).'</strong>';
-	print '<span class="help opacitymedium small">'.$langs->trans($def[1]).'</span>';
+	print '<span class="help">'.$langs->trans($def[1]).'</span>';
 	print '</label>';
 }
 print '</div>';
+print '</div>';
 
 // 2. Data that fit the typology
-print load_fiche_titre('2. '.$langs->trans('DoliDeskStepData'), '', '');
-print '<table class="border centpercent tableforfieldcreate">';
+print '<div class="dd-card dd-section">';
+print '<div class="dd-section-head"><h2>2. '.$langs->trans('DoliDeskStepData').'</h2></div>';
+print '<table class="dd-fields dd-fields-edit">';
 print '<tr><td class="titlefieldcreate'.($refauto ? '' : ' fieldrequired').'"><label for="ref">'.$langs->trans('Ref').'</label></td><td>';
 print '<input type="text" class="maxwidth200" name="ref" id="ref" maxlength="128" value="'.dol_escape_htmltag($v['ref']).'"'.($refauto ? ' placeholder="'.dol_escape_htmltag($langs->trans('DoliDeskRefAuto')).'"' : '').'></td></tr>';
 print '<tr><td class="titlefieldcreate fieldrequired"><label for="label">'.$langs->trans('Label').'</label></td><td><input type="text" class="minwidth300" name="label" id="label" value="'.dol_escape_htmltag($v['label']).'"></td></tr>';
@@ -236,31 +236,33 @@ if (getDolGlobalString('PRODUCT_USE_UNITS')) {
 	print '<tr><td class="titlefieldcreate">'.$langs->trans('DefaultUnitToShow').'</td><td>'.$form->selectUnits($fkunit, 'fk_unit', 1).'</td></tr>';
 }
 print '<tr><td class="titlefieldcreate">'.$langs->trans('DoliDeskUse').'</td><td>';
-print '<label class="marginrightonly"><input type="checkbox" name="tosell" id="tosell" value="1"'.($tosell ? ' checked' : '').'> '.$langs->trans('ProductStatusOnSell').'</label> ';
-print '<label><input type="checkbox" name="tobuy" id="tobuy" value="1"'.($tobuy ? ' checked' : '').'> '.$langs->trans('ProductStatusOnBuy').'</label>';
+print '<div class="dd-chips">';
+print '<label class="dd-chip dd-check"><input type="checkbox" name="tosell" id="tosell" value="1"'.($tosell ? ' checked' : '').'>'.$langs->trans('ProductStatusOnSell').'</label>';
+print '<label class="dd-chip dd-check"><input type="checkbox" name="tobuy" id="tobuy" value="1"'.($tobuy ? ' checked' : '').'>'.$langs->trans('ProductStatusOnBuy').'</label>';
+print '</div>';
 print '</td></tr>';
 print '<tr class="dolidesk-sell"><td class="titlefieldcreate"><label for="price">'.$langs->trans('SellingPrice').'</label></td><td>';
-print '<input type="text" class="maxwidth100" name="price" id="price" value="'.dol_escape_htmltag($v['price']).'"> '.$langs->trans('HT').' &nbsp; ';
+print '<input type="text" class="dd-zip" name="price" id="price" value="'.dol_escape_htmltag($v['price']).'"> '.$langs->trans('HT').' &nbsp; ';
 print $langs->trans('VATRate').' '.$form->load_tva('tva_tx', $v['tva_tx'] !== '' ? $v['tva_tx'] : -1, $mysoc, $mysoc, 0, 0, '', false, 1);
 print '</td></tr>';
 if (isModEnabled('stock')) {
 	if (isModEnabled('productbatch')) {
-		print '<tr class="dolidesk-stock"><td class="titlefieldcreate">'.$langs->trans('ManageLotSerial').'</td><td><label><input type="checkbox" name="status_batch" id="status_batch" value="1"'.($batch ? ' checked' : '').'> '.$langs->trans('DoliDeskBatchHelp').'</label></td></tr>';
+		print '<tr class="dolidesk-stock"><td class="titlefieldcreate">'.$langs->trans('ManageLotSerial').'</td><td><label class="dd-chip dd-check"><input type="checkbox" name="status_batch" id="status_batch" value="1"'.($batch ? ' checked' : '').'>'.$langs->trans('DoliDeskBatchHelp').'</label></td></tr>';
 	}
 	print '<tr class="dolidesk-stock"><td class="titlefieldcreate">'.$langs->trans('DefaultWarehouse').'</td><td>'.$formproduct->selectWarehouses($fkwarehouse ?: '', 'fk_default_warehouse', 'warehouseopen', 1, 0, 0, '', 0, 0, array(), 'minwidth200').'</td></tr>';
 	print '<tr class="dolidesk-stock"><td class="titlefieldcreate"><label for="seuil_stock_alerte">'.$langs->trans('StockLimit').'</label></td><td>';
-	print '<input type="text" class="maxwidth75" name="seuil_stock_alerte" id="seuil_stock_alerte" value="'.dol_escape_htmltag($v['seuil_stock_alerte']).'"> &nbsp; ';
-	print '<label for="desiredstock">'.$langs->trans('DesiredStock').'</label> <input type="text" class="maxwidth75" name="desiredstock" id="desiredstock" value="'.dol_escape_htmltag($v['desiredstock']).'">';
-	print '<div class="opacitymedium small">'.$langs->trans('DoliDeskStockLimitHelp').'</div></td></tr>';
+	print '<input type="text" class="dd-zip" name="seuil_stock_alerte" id="seuil_stock_alerte" value="'.dol_escape_htmltag($v['seuil_stock_alerte']).'"> &nbsp; ';
+	print '<label for="desiredstock">'.$langs->trans('DesiredStock').'</label> <input type="text" class="dd-zip" name="desiredstock" id="desiredstock" value="'.dol_escape_htmltag($v['desiredstock']).'">';
+	print '<div class="dd-note">'.$langs->trans('DoliDeskStockLimitHelp').'</div></td></tr>';
 }
 print '</table>';
-print '<div class="opacitymedium small">'.$langs->trans('DoliDeskNewProductHelp').'</div>';
+print '</div>';
 
-print '<div class="center margintoponly">';
-print '<input type="submit" class="button button-save" name="save" value="'.dol_escape_htmltag($langs->trans('Save')).'"> ';
-print '<input type="submit" class="button" name="saveanother" value="'.dol_escape_htmltag($langs->trans('DoliDeskSaveAndAddAnother')).'"> ';
-print '<input type="submit" class="button" name="saveopen" value="'.dol_escape_htmltag($langs->trans('DoliDeskSaveAndOpen')).'"> ';
-print '<input type="submit" class="button button-cancel" name="cancel" value="'.dol_escape_htmltag($langs->trans('Cancel')).'" formnovalidate>';
+print '<div class="dd-form-actions">';
+print '<input type="submit" class="dd-button" name="save" value="'.dol_escape_htmltag($langs->trans('Save')).'">';
+print '<input type="submit" class="dd-button dd-button-light" name="saveanother" value="'.dol_escape_htmltag($langs->trans('DoliDeskSaveAndAddAnother')).'">';
+print '<input type="submit" class="dd-button dd-button-light" name="saveopen" value="'.dol_escape_htmltag($langs->trans('DoliDeskSaveAndOpen')).'">';
+print '<input type="submit" class="dd-button dd-button-light" name="cancel" value="'.dol_escape_htmltag($langs->trans('Cancel')).'" formnovalidate>';
 print '</div>';
 print '</form>';
 

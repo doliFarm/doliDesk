@@ -215,10 +215,20 @@ class ActionsDoliDesk extends CommonHookActions
 	public function menuLeftMenuItems($parameters, &$object, &$action, $hookmanager)
 	{
 		$this->results = array();	// With 0, Dolibarr would add the results of a previous hook as a menu entry
-		if (($parameters['mainmenu'] ?? '') !== 'companies' || !is_array($object)) {
+		$mainmenu = (string) ($parameters['mainmenu'] ?? '');
+		if (!in_array($mainmenu, array('companies', 'products'), true) || !is_array($object)) {
 			return 0;
 		}
 		$icons = array(
+			'dolidesk_stock_new' => 'fa-plus-circle',
+			'dolidesk_stock_lot' => 'fa-barcode',
+			'dolidesk_stock_product' => 'fa-cube',
+			'dolidesk_stock_warehouse' => 'fa-warehouse',
+			'dolidesk_stock_expiring' => 'fa-hourglass-half',
+			'dolidesk_stock_below' => 'fa-arrow-down',
+			'dolidesk_stock_movements' => 'fa-exchange-alt',
+			'dolidesk_stock_toship' => 'fa-truck-loading',
+			'dolidesk_stock_shipments' => 'fa-truck',
 			'dolidesk_contacts_new' => 'fa-plus-circle',
 			'dolidesk_contacts_people' => 'fa-user',
 			'dolidesk_contacts_companies' => 'fa-building',
@@ -226,20 +236,28 @@ class ActionsDoliDesk extends CommonHookActions
 			'dolifarm_contacts_contractor' => 'fa-handshake',
 			'dolidesk_contacts_tocomplete' => 'fa-exclamation-circle',
 		);
-		$hide = (getDolGlobalString('DOLIDESK_HIDE_CORE_CONTACT_MENU', '1') === '1');
+		// Blocks of Dolibarr hidden: third parties and contacts in the area Contacts; products, services, warehouses,
+		// inventories, transfers, shipments and receptions in the area Logistics (entries of other modules stay)
+		if ($mainmenu == 'companies') {
+			$hide = (getDolGlobalString('DOLIDESK_HIDE_CORE_CONTACT_MENU', '1') === '1');
+			$coreblocks = array('thirdparties' => '/societe/', 'contacts' => '/societe/');
+		} else {
+			$hide = (getDolGlobalString('DOLIDESK_HIDE_CORE_STOCK_MENU', '1') === '1');
+			$coreblocks = array('product' => '/product/', 'service' => '/product/', 'stock' => '/product/', 'stocktransfer' => '/product/', 'sendings' => '/expedition/', 'receptions' => '/reception/');
+		}
 		$out = array();
 		$skip = false;
 		$changed = false;
 		foreach ($object as $entry) {
 			$leftmenu = (string) ($entry['leftmenu'] ?? '');
 			if ((int) ($entry['level'] ?? 0) == 0) {
-				$skip = ($hide && in_array($leftmenu, array('thirdparties', 'contacts'), true) && strpos((string) ($entry['url'] ?? ''), '/societe/index.php') !== false);
+				$skip = ($hide && isset($coreblocks[$leftmenu]) && strpos((string) ($entry['url'] ?? ''), $coreblocks[$leftmenu]) === 0);
 			}
 			if ($skip) {
 				$changed = true;
 				continue;
 			}
-			if ((int) ($entry['level'] ?? 0) > 0 && (strpos($leftmenu, 'dolidesk_contacts_') === 0 || strpos($leftmenu, 'dolifarm_contacts_') === 0) && strpos((string) $entry['titre'], '<i class="fas') !== 0) {
+			if ((int) ($entry['level'] ?? 0) > 0 && (strpos($leftmenu, 'dolidesk_contacts_') === 0 || strpos($leftmenu, 'dolidesk_stock_') === 0 || strpos($leftmenu, 'dolifarm_contacts_') === 0) && strpos((string) $entry['titre'], '<i class="fas') !== 0) {
 				$entry['titre'] = '<i class="fas '.($icons[$leftmenu] ?? 'fa-filter').' paddingright pictofixedwidth opacitymedium marginleftonly" aria-hidden="true"></i>'.$entry['titre'];
 				$changed = true;
 			}

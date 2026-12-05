@@ -91,21 +91,29 @@ $rows = dolideskOrdersToShip($db, $user, $search);
 
 $form = new Form($db);
 $title = $langs->trans('DoliDeskOrdersToShip');
-llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolidesk page-shipping');
+llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js?v='.filemtime(__DIR__.'/js/dolidesk.js')), array('/dolidesk/css/dolidesk.css?v='.filemtime(__DIR__.'/css/dolidesk.css')), '', 'mod-dolidesk page-shipping dolidesk-look');
 
-$buttons = dolGetButtonTitle($langs->trans('Shipments'), '', 'fa fa-list', DOL_URL_ROOT.'/expedition/list.php', '', 1);
-print load_fiche_titre($title, $buttons, 'dolly');
-print '<div class="opacitymedium">'.$langs->trans('DoliDeskOrdersToShipIntro').'</div><br>';
+// Header and search as in the list of contacts
+print '<div class="dd-header"><div>';
+print '<h1>'.dol_escape_htmltag($title).'</h1>';
+print '<p>'.$langs->trans('DoliDeskOrdersToShipIntro').'</p>';
+print '</div><div class="dd-actions">';
+print '<a class="dd-link-secondary" href="'.DOL_URL_ROOT.'/expedition/list.php">'.img_picto('', 'fa-truck', 'class="pictofixedwidth"').$langs->trans('Shipments').'</a>';
+print '</div></div>';
 
-print '<form method="GET" action="'.$_SERVER['PHP_SELF'].'">';
-print '<div class="divsearchfield"><input type="search" name="search_all" class="minwidth200" placeholder="'.dol_escape_htmltag($langs->trans('DoliDeskSearchOrder')).'" value="'.dol_escape_htmltag($search).'"></div>';
-print '<div class="divsearchfield">'.$form->showFilterButtons().'</div>';
-print '</form><div class="clearboth"></div>';
+print '<form method="GET" id="searchFormList" action="'.$_SERVER['PHP_SELF'].'">';
+print '<div class="dd-card dd-filters">';
+print '<label class="dd-search">'.$langs->trans('DoliDeskSearchOrder');
+print '<input type="search" name="search_all" id="dd-search-all" data-results="dd-results" value="'.dol_escape_htmltag($search).'" autofocus></label>';
+print '</div>';
+print '</form>';
 
-print '<div class="div-table-responsive">';
-print '<table class="noborder centpercent liste">';
-print '<tr class="liste_titre"><th>'.$langs->trans('Order').'</th><th>'.$langs->trans('Customer').'</th><th class="center">'.$langs->trans('DeliveryDate').'</th>';
-print '<th class="right">'.$langs->trans('QtyOrdered').'</th><th class="right">'.$langs->trans('QtyShipped').'</th><th class="right">'.$langs->trans('DoliDeskQtyToShip').'</th><th></th></tr>';
+print '<div id="dd-results">';
+print '<div class="dd-card dd-table-wrap">';
+print '<table class="dd-table dd-compact">';
+print '<colgroup><col style="width: 16%"><col style="width: 24%"><col style="width: 12%"><col style="width: 11%"><col style="width: 11%"><col style="width: 11%"><col style="width: 15%"></colgroup>';
+print '<thead><tr><th>'.$langs->trans('Order').'</th><th>'.$langs->trans('Customer').'</th><th class="center">'.$langs->trans('DeliveryDate').'</th>';
+print '<th class="right">'.$langs->trans('QtyOrdered').'</th><th class="right">'.$langs->trans('QtyShipped').'</th><th class="right">'.$langs->trans('DoliDeskQtyToShip').'</th><th></th></tr></thead><tbody>';
 $order = new Commande($db);
 $soc = new Societe($db);
 $now = dol_now();
@@ -118,24 +126,25 @@ foreach ($rows as $row) {
 	$soc->id = (int) $row->fk_soc;
 	$soc->name = (string) $row->socname;
 	$delivery = $db->jdate($row->delivery_date);
-	print '<tr class="oddeven">';
+	print '<tr>';
 	print '<td class="nowraponall">'.$order->getNomUrl(1).((string) $row->ref_client !== '' ? '<br><span class="opacitymedium small">'.dol_escape_htmltag($row->ref_client).'</span>' : '').'</td>';
-	print '<td class="tdoverflowmax200">'.$soc->getNomUrl(1).'</td>';
+	print '<td>'.$soc->getNomUrl(1).'</td>';
 	print '<td class="center nowraponall">'.($delivery ? '<span class="'.($delivery < $now ? 'error' : '').'">'.dol_print_date($delivery, 'day').'</span>' : '<span class="opacitymedium">&mdash;</span>').'</td>';
 	print '<td class="right">'.price((float) $row->ordered, 0, $langs, 0, -1, -1).'</td>';
 	print '<td class="right">'.price((float) $row->shipped, 0, $langs, 0, -1, -1).'</td>';
 	print '<td class="right"><strong>'.price((float) $row->ordered - (float) $row->shipped, 0, $langs, 0, -1, -1).'</strong></td>';
 	print '<td class="right nowraponall">';
 	if ($cancreate) {
-		print '<a class="butActionSmall" href="'.DOL_URL_ROOT.'/expedition/shipment.php?id='.((int) $row->id).'">'.$langs->trans('DoliDeskPrepareShipment').'</a>';
+		print '<a class="dd-button dd-button-light dd-button-small" href="'.DOL_URL_ROOT.'/expedition/shipment.php?id='.((int) $row->id).'">'.$langs->trans('DoliDeskPrepareShipment').'</a>';
 	}
 	print '</td>';
 	print '</tr>';
 }
 if (empty($rows)) {
-	print '<tr class="oddeven"><td colspan="7"><span class="opacitymedium">'.$langs->trans('DoliDeskNothingToShip').'</span></td></tr>';
+	print '<tr><td colspan="7"><span class="dd-sub">'.$langs->trans('DoliDeskNothingToShip').'</span></td></tr>';
 }
-print '</table>';
+print '</tbody></table>';
+print '</div>';
 print '</div>';
 
 llxFooter();

@@ -120,7 +120,7 @@ if ($action == 'setexpirydays') {
 	exit;
 }
 // Simple menu and simple card of the contacts: only settings, the menu and the cards of Dolibarr are not changed
-$simpleoptions = array('hidemenu' => 'DOLIDESK_HIDE_CORE_CONTACT_MENU', 'card' => 'DOLIDESK_SIMPLE_CARD', 'reason' => 'DOLIDESK_STOCK_REASON', 'product' => 'DOLIDESK_SIMPLE_PRODUCT');
+$simpleoptions = array('hidemenu' => 'DOLIDESK_HIDE_CORE_CONTACT_MENU', 'hidestockmenu' => 'DOLIDESK_HIDE_CORE_STOCK_MENU', 'card' => 'DOLIDESK_SIMPLE_CARD', 'reason' => 'DOLIDESK_STOCK_REASON', 'product' => 'DOLIDESK_SIMPLE_PRODUCT');
 $option = GETPOST('option', 'aZ09');
 if (in_array($action, array('simpleon', 'simpleoff'), true) && isset($simpleoptions[$option])) {
 	if (dolibarr_set_const($db, $simpleoptions[$option], ($action == 'simpleon' ? '1' : '0'), 'chaine', 0, '', $conf->entity) > 0) {
@@ -171,7 +171,7 @@ foreach ($i18ngroups as $group => $def) {
 	print '</a></td>';
 	print '</tr>';
 }
-foreach (array('hidemenu' => array('DOLIDESK_HIDE_CORE_CONTACT_MENU', 'DoliDeskHideCoreContactMenu'), 'card' => array('DOLIDESK_SIMPLE_CARD', 'DoliDeskSimpleCard'), 'reason' => array('DOLIDESK_STOCK_REASON', 'DoliDeskStockReasonOption'), 'product' => array('DOLIDESK_SIMPLE_PRODUCT', 'DoliDeskSimpleProduct')) as $option => $def) {
+foreach (array('hidemenu' => array('DOLIDESK_HIDE_CORE_CONTACT_MENU', 'DoliDeskHideCoreContactMenu'), 'hidestockmenu' => array('DOLIDESK_HIDE_CORE_STOCK_MENU', 'DoliDeskHideCoreStockMenu'), 'card' => array('DOLIDESK_SIMPLE_CARD', 'DoliDeskSimpleCard'), 'reason' => array('DOLIDESK_STOCK_REASON', 'DoliDeskStockReasonOption'), 'product' => array('DOLIDESK_SIMPLE_PRODUCT', 'DoliDeskSimpleProduct')) as $option => $def) {
 	$on = (getDolGlobalString($def[0], '1') === '1');
 	print '<tr class="oddeven">';
 	print '<td>'.$langs->trans($def[1]).'<br><span class="opacitymedium small">'.$langs->trans($def[1].'Help').'</span></td>';

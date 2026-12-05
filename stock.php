@@ -200,28 +200,20 @@ $form = new Form($db);
 $formproduct = new FormProduct($db);
 $title = $langs->trans('DoliDeskStockTitle');
 
-llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolidesk page-stock');
+llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js?v='.filemtime(__DIR__.'/js/dolidesk.js')), array('/dolidesk/css/dolidesk.css?v='.filemtime(__DIR__.'/css/dolidesk.css')), '', 'mod-dolidesk page-stock dolidesk-look');
 
-print '<style>
-.dolidesk-counters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 8px 0 16px; }
-.dolidesk-counter { display: block; border: 1px solid var(--colortopbordertitle1, #ddd); border-radius: 8px; padding: 10px 14px; text-decoration: none; }
-.dolidesk-counter .nb { font-size: 1.6em; font-weight: bold; display: block; }
-.dolidesk-counter.warn .nb { color: #8a4b0b; }
-.dolidesk-counter.active { box-shadow: 0 0 0 2px #8a4b0b inset; }
-tr.dolidesk-negative td { background: #fdf6ec; }
-</style>';
 
-$buttons = '';
+// Header as in the list of contacts: title, subtitle, links and main button "New product"
+print '<div class="dd-header"><div>';
+print '<h1>'.dol_escape_htmltag($title).'</h1>';
+print '<p>'.$langs->trans('DoliDeskStockIntro').'</p>';
+print '</div><div class="dd-actions">';
+print '<a class="dd-link-secondary" href="'.DOL_URL_ROOT.'/product/stock/stockatdate.php">'.img_picto('', 'fa-calendar-alt', 'class="pictofixedwidth"').$langs->trans('StockAtDate').'</a>';
+print '<a class="dd-link-secondary" href="'.DOL_URL_ROOT.'/product/stock/movement_list.php">'.img_picto('', 'fa-exchange-alt', 'class="pictofixedwidth"').$langs->trans('Movements').'</a>';
 if (dolideskSimpleProductOn() && ($user->hasRight('produit', 'creer') || $user->hasRight('service', 'creer'))) {
-	$buttons .= dolGetButtonTitle($langs->trans('DoliDeskNewProduct'), '', 'fa fa-plus-circle', dol_buildpath('/dolidesk/newproduct.php', 1), '', 1);
+	print '<a class="dd-button" href="'.dol_buildpath('/dolidesk/newproduct.php', 1).'">+ '.$langs->trans('DoliDeskNewProduct').'</a>';
 }
-$buttons .= dolGetButtonTitle($langs->trans('StockAtDate'), '', 'fa fa-calendar-alt', DOL_URL_ROOT.'/product/stock/stockatdate.php', '', 1);
-$buttons .= dolGetButtonTitle($langs->trans('Movements'), '', 'fa fa-exchange-alt', DOL_URL_ROOT.'/product/stock/movement_list.php', '', 1);
-if (isModEnabled('order') && isModEnabled('shipping')) {
-	$buttons .= dolGetButtonTitle($langs->trans('DoliDeskOrdersToShip'), '', 'fa fa-truck', dol_buildpath('/dolidesk/shipping.php', 1), '', (int) $user->hasRight('expedition', 'lire'));
-}
-print load_fiche_titre($title, $buttons, 'stock');
-print '<div class="opacitymedium">'.$langs->trans('DoliDeskStockIntro').'</div>';
+print '</div></div>';
 
 // Counters
 $cards = array(
@@ -231,7 +223,7 @@ $cards = array(
 	'noorigin' => array($langs->trans('DoliDeskLotsWithoutOrigin'), $counters['noorigin'], 'lot'),
 	'negative' => array($langs->trans('DoliDeskNegativeStock'), $counters['negative'], 'warehouse'),
 );
-print '<div class="dolidesk-counters">';
+print '<div class="dd-counters">';
 foreach ($cards as $code => $card) {
 	// Rows to regularize: only when a module provides them (doliFarm with doliTrace)
 	if ($code == 'regularize' && !$hasregularize) {
@@ -241,76 +233,88 @@ foreach ($cards as $code => $card) {
 		continue;
 	}
 	$url = ($code == 'regularize' ? '#dolidesk-regularize' : $_SERVER['PHP_SELF'].'?view='.$card[2].'&show='.$code);
-	print '<a class="dolidesk-counter'.($card[1] ? ' warn' : '').($show == $code ? ' active' : '').'" href="'.dol_escape_htmltag($url).'">';
-	print '<span class="opacitymedium">'.dol_escape_htmltag($card[0]).'</span><span class="nb">'.((int) $card[1]).'</span></a>';
+	print '<a class="dd-card dd-counter'.($card[1] ? ' dd-counter-warn' : '').($show == $code ? ' dd-on' : '').'" href="'.dol_escape_htmltag($url).'">';
+	print '<span class="dd-counter-label">'.dol_escape_htmltag($card[0]).'</span><span class="dd-counter-nb">'.((int) $card[1]).'</span></a>';
 }
 print '</div>';
 
 // Rows to regularize (treatments over the stock): they do not block the register, they stay visible until a purchase or a correction
 if (!empty($info['to_regularize'])) {
-	print '<div id="dolidesk-regularize" class="div-table-responsive-no-min">';
-	print '<table class="noborder centpercent">';
-	print '<tr class="liste_titre"><th colspan="4">'.img_warning().' '.$langs->trans('DoliDeskToRegularize').'</th></tr>';
+	print '<div id="dolidesk-regularize" class="dd-card dd-section">';
+	print '<div class="dd-section-head"><h2>'.img_warning().' '.$langs->trans('DoliDeskToRegularize').'</h2></div>';
+	print '<div class="dd-table-wrap"><table class="dd-table dd-compact"><colgroup><col style="width: 30%"><col style="width: 25%"><col style="width: 30%"><col style="width: 15%"></colgroup><tbody>';
 	foreach ($info['to_regularize'] as $reg) {
-		print '<tr class="oddeven dolidesk-negative">';
+		print '<tr class="dd-neg">';
 		print '<td>'.(!empty($reg['url']) ? '<a href="'.dol_escape_htmltag($reg['url']).'">'.dol_escape_htmltag((string) $reg['label']).'</a>' : dol_escape_htmltag((string) $reg['label'])).'</td>';
 		print '<td>'.dol_escape_htmltag((string) ($reg['product'] ?? '')).'</td>';
 		print '<td>'.dol_escape_htmltag((string) ($reg['reason'] ?? '')).'</td>';
 		print '<td class="right nowraponall">'.($reg['actions'] ?? '').'</td>';
 		print '</tr>';
 	}
-	print '</table>';
-	print '<div class="opacitymedium small">'.$langs->trans('DoliDeskToRegularizeHelp').'</div>';
-	print '</div><br>';
+	print '</tbody></table></div>';
+	print '<div class="dd-note">'.$langs->trans('DoliDeskToRegularizeHelp').'</div>';
+	print '</div>';
 }
 
-// Views
-$head = array();
+// Filters in a card as in the list of contacts: search (refreshed while typing), view as chips, the other filters
 $baseurl = $_SERVER['PHP_SELF'].'?search_warehouse='.((int) $filters['warehouse']).'&search_nature='.urlencode((string) $filters['nature']).'&search_typology='.urlencode((string) $filters['typology']).'&search_status='.urlencode($search_status).'&search_all='.urlencode((string) $filters['search']);
+$views = array();
 if (isModEnabled('productbatch')) {
-	$head[] = array($baseurl.'&view=lot', $langs->trans('DoliDeskByLot'), 'lot');
+	$views['lot'] = $langs->trans('DoliDeskByLot');
 }
-$head[] = array($baseurl.'&view=product', $langs->trans('DoliDeskByProduct'), 'product');
-$head[] = array($baseurl.'&view=warehouse', $langs->trans('DoliDeskByWarehouse'), 'warehouse');
-print dol_get_fiche_head($head, $view, '', -1, '');
-
-// Filters
-print '<form method="GET" action="'.$_SERVER['PHP_SELF'].'">';
+$views['product'] = $langs->trans('DoliDeskByProduct');
+$views['warehouse'] = $langs->trans('DoliDeskByWarehouse');
+print '<form method="GET" id="searchFormList" action="'.$_SERVER['PHP_SELF'].'">';
 print '<input type="hidden" name="view" value="'.dol_escape_htmltag($view).'">';
-print '<div class="divsearchfield">'.$langs->trans('Warehouse').' '.$formproduct->selectWarehouses($filters['warehouse'] ?: '', 'search_warehouse', '', 1, 0, 0, '', 0, 0, array(), 'minwidth200').'</div>';
+if ($show !== '') {
+	print '<input type="hidden" name="show" value="'.dol_escape_htmltag($show).'">';
+}
+print '<div class="dd-card dd-filters">';
+print '<label class="dd-search">'.$langs->trans('DoliDeskSearchStock');
+print '<input type="search" name="search_all" id="dd-search-all" data-results="dd-results" value="'.dol_escape_htmltag((string) $filters['search']).'" autofocus></label>';
+print '<div class="dd-chips">';
+print '<span class="dd-chips-label">'.$langs->trans('DoliDeskView').'</span>';
+foreach ($views as $code => $label) {
+	print '<a class="dd-chip'.($view == $code ? ' dd-on' : '').'" href="'.dol_escape_htmltag($baseurl.'&view='.$code).'">'.dol_escape_htmltag($label).'</a>';
+}
+if ($show !== '') {
+	print '<span class="dd-gap"></span>';
+	print '<a class="dd-chip dd-on" href="'.dol_escape_htmltag($baseurl.'&view='.$view).'" title="'.dol_escape_htmltag($langs->trans('RemoveFilter')).'">'.dol_escape_htmltag($cards[$show][0] ?? $show).' &times;</a>';
+}
+print '</div>';
+print '<div class="dd-more-filters">';
+print '<span>'.$langs->trans('Warehouse').' '.$formproduct->selectWarehouses($filters['warehouse'] ?: '', 'search_warehouse', '', 1, 0, 0, '', 0, 0, array(), 'minwidth200').'</span>';
 if ($hasstatus) {
-	print '<div class="divsearchfield">'.dol_escape_htmltag($statustitle).' <select name="search_status" class="flat"><option value="">&nbsp;</option>';
+	print '<span>'.dol_escape_htmltag($statustitle).' <select name="search_status" class="flat"><option value="">&nbsp;</option>';
 	foreach ($info['status_labels'] as $code => $def) {
 		print '<option value="'.dol_escape_htmltag((string) $code).'"'.($search_status === (string) $code ? ' selected' : '').'>'.dol_escape_htmltag((string) $def[0]).'</option>';
 	}
-	print '</select></div>';
+	print '</select></span>';
 }
 if ($typologies) {
-	print '<div class="divsearchfield">'.$langs->trans('DoliDeskTypology').' <select name="search_typology" class="flat"><option value="">&nbsp;</option>';
+	print '<span>'.$langs->trans('DoliDeskTypology').' <select name="search_typology" class="flat"><option value="">&nbsp;</option>';
 	foreach ($typologies as $code => $def) {
 		print '<option value="'.$code.'"'.($filters['typology'] === $code ? ' selected' : '').'>'.$langs->trans($def[0]).'</option>';
 	}
-	print '</select></div>';
+	print '</select></span>';
 } else {
-	print '<div class="divsearchfield">'.$langs->trans('Nature').' <select name="search_nature" class="flat"><option value="">&nbsp;</option>';
+	print '<span>'.$langs->trans('Nature').' <select name="search_nature" class="flat"><option value="">&nbsp;</option>';
 	print '<option value="0"'.($filters['nature'] === '0' ? ' selected' : '').'>'.$langs->trans('RowMaterial').'</option>';
 	print '<option value="1"'.($filters['nature'] === '1' ? ' selected' : '').'>'.$langs->trans('Finished').'</option>';
-	print '</select></div>';
+	print '</select></span>';
 }
-print '<div class="divsearchfield"><input type="search" name="search_all" class="minwidth200" placeholder="'.dol_escape_htmltag($langs->trans('DoliDeskSearchStock')).'" value="'.dol_escape_htmltag((string) $filters['search']).'"></div>';
-if ($show !== '') {
-	print '<input type="hidden" name="show" value="'.dol_escape_htmltag($show).'">';
-	print '<div class="divsearchfield"><span class="badge badge-warning">'.dol_escape_htmltag($cards[$show][0] ?? $show).'</span></div>';
-}
-print '<div class="divsearchfield">'.$form->showFilterButtons().'</div>';
+print '<button type="submit" class="dd-chip dd-on" name="button_search" value="1">'.$langs->trans('Search').'</button>';
+print '<a href="'.$_SERVER['PHP_SELF'].'?view='.urlencode($view).'&button_removefilter=1">'.$langs->trans('RemoveFilter').'</a>';
+print '</div>';
+print '</div>';
 print '</form>';
-print '<div class="clearboth"></div>';
 
 // Table
 $param = '&view='.$view.'&search_warehouse='.((int) $filters['warehouse']).'&search_nature='.urlencode((string) $filters['nature']).'&search_typology='.urlencode((string) $filters['typology']).'&search_status='.urlencode($search_status).'&search_all='.urlencode((string) $filters['search']).'&show='.urlencode($show);
-print_barre_liste('', $page, $_SERVER['PHP_SELF'], $param, '', '', '', count($pagerows), $nbtotal, '', 0, '', '', $limit, 0, 0, 1);
-print '<div class="div-table-responsive">';
-print '<table class="noborder centpercent liste">';
+// Results: refreshed while typing in the search (js/dolidesk.js)
+print '<div id="dd-results">';
+print '<div class="dd-card dd-table-wrap">';
+print '<table class="dd-table dd-compact">';
 $unit = function ($row) use ($units) {
 	return (!empty($row->fk_unit) && isset($units[(int) $row->fk_unit]) ? ' '.dol_escape_htmltag($units[(int) $row->fk_unit]) : '');
 };
@@ -340,21 +344,22 @@ $correct = function ($row, $pdluoid = 0) use ($canmove, $langs) {
 };
 
 if ($view == 'lot') {
-	print '<tr class="liste_titre"><th>'.$langs->trans('Batch').'</th><th>'.$langs->trans('Product').'</th><th>'.$langs->trans('Warehouse').'</th>';
+	print ($hasstatus ? '<colgroup><col style="width: 14%"><col style="width: 21%"><col style="width: 15%"><col style="width: 8%"><col style="width: 10%"><col style="width: 10%"><col style="width: 19%"><col style="width: 3%"></colgroup>' : '<colgroup><col style="width: 15%"><col style="width: 23%"><col style="width: 16%"><col style="width: 10%"><col style="width: 11%"><col style="width: 22%"><col style="width: 3%"></colgroup>');
+	print '<thead><tr><th>'.$langs->trans('Batch').'</th><th>'.$langs->trans('Product').'</th><th>'.$langs->trans('Warehouse').'</th>';
 	if ($hasstatus) {
 		print '<th>'.dol_escape_htmltag($statustitle).'</th>';
 	}
-	print '<th class="right">'.$langs->trans('Quantity').'</th><th>'.$langs->trans('DoliDeskExpiry').'</th><th>'.$langs->trans('DoliDeskOrigin').'</th><th></th></tr>';
+	print '<th class="right">'.$langs->trans('Quantity').'</th><th>'.$langs->trans('DoliDeskExpiry').'</th><th>'.$langs->trans('DoliDeskOrigin').'</th><th></th></tr></thead><tbody>';
 	foreach ($pagerows as $row) {
 		$key = ((int) $row->fk_product).'|'.$row->batch;
-		print '<tr class="oddeven'.((float) $row->qty < 0 ? ' dolidesk-negative' : '').'">';
+		print '<tr'.((float) $row->qty < 0 ? ' class="dd-neg"' : '').'>';
 		if ((string) $row->batch !== '') {
 			print '<td class="nowraponall">'.(!empty($row->lotid) ? '<a href="'.DOL_URL_ROOT.'/product/stock/productlot_card.php?id='.((int) $row->lotid).'">'.img_picto('', 'lot', 'class="pictofixedwidth"').dol_escape_htmltag($row->batch).'</a>' : dol_escape_htmltag($row->batch)).'</td>';
 		} else {
 			print '<td><span class="opacitymedium">'.$langs->trans('DoliDeskNoLot').'</span></td>';
 		}
-		print '<td class="tdoverflowmax250">'.$productlink($row).'</td>';
-		print '<td class="tdoverflowmax200">'.$warehouselink($row).'</td>';
+		print '<td>'.$productlink($row).'</td>';
+		print '<td>'.$warehouselink($row).'</td>';
 		if ($hasstatus) {
 			print '<td>'.$statusbadge($row).'</td>';
 		}
@@ -368,7 +373,7 @@ if ($view == 'lot') {
 			print '<span class="opacitymedium">&mdash;</span>';
 		}
 		print '</td>';
-		print '<td class="tdoverflowmax300">';
+		print '<td>';
 		if (isset($origins[$key])) {
 			print dolideskLotOriginHtml($db, $langs, $origins[$key]);
 		} elseif ((string) $row->batch !== '') {
@@ -380,16 +385,17 @@ if ($view == 'lot') {
 	}
 	$colspan = ($hasstatus ? 8 : 7);
 } elseif ($view == 'product') {
-	print '<tr class="liste_titre"><th>'.$langs->trans('Product').'</th><th class="right">'.$langs->trans('Stock').'</th><th class="right">'.$langs->trans('StockLimitShort').'</th>';
+	print (isModEnabled('productbatch') ? '<colgroup><col style="width: 30%"><col style="width: 12%"><col style="width: 13%"><col style="width: 13%"><col style="width: 10%"><col style="width: 7%"><col style="width: 15%"></colgroup>' : '<colgroup><col style="width: 37%"><col style="width: 12%"><col style="width: 13%"><col style="width: 13%"><col style="width: 10%"><col style="width: 15%"></colgroup>');
+	print '<thead><tr><th>'.$langs->trans('Product').'</th><th class="right">'.$langs->trans('Stock').'</th><th class="right">'.$langs->trans('StockLimitShort').'</th>';
 	print '<th class="right">'.$langs->trans('DesiredStock').'</th><th class="center">'.$langs->trans('Warehouses').'</th>';
 	if (isModEnabled('productbatch')) {
 		print '<th class="center">'.$langs->trans('DoliDeskLots').'</th>';
 	}
-	print '<th></th></tr>';
+	print '<th></th></tr></thead><tbody>';
 	foreach ($pagerows as $row) {
 		$below = ((float) $row->seuil_stock_alerte > 0 && (float) $row->qty < (float) $row->seuil_stock_alerte);
-		print '<tr class="oddeven'.((float) $row->qty < 0 ? ' dolidesk-negative' : '').'">';
-		print '<td class="tdoverflowmax300">'.$productlink($row).'</td>';
+		print '<tr'.((float) $row->qty < 0 ? ' class="dd-neg"' : '').'>';
+		print '<td>'.$productlink($row).'</td>';
 		print '<td class="right nowraponall'.((float) $row->qty < 0 ? ' error' : '').'">'.price((float) $row->qty, 0, $langs, 0, -1, -1).$unit($row).'</td>';
 		print '<td class="right">'.((float) $row->seuil_stock_alerte > 0 ? price((float) $row->seuil_stock_alerte, 0, $langs, 0, -1, -1) : '').'</td>';
 		print '<td class="right">'.((float) $row->desiredstock > 0 ? price((float) $row->desiredstock, 0, $langs, 0, -1, -1) : '').'</td>';
@@ -406,15 +412,16 @@ if ($view == 'lot') {
 	}
 	$colspan = (isModEnabled('productbatch') ? 7 : 6);
 } else {
-	print '<tr class="liste_titre"><th>'.$langs->trans('Warehouse').'</th><th>'.$langs->trans('Product').'</th><th class="right">'.$langs->trans('Stock').'</th>';
+	print (isModEnabled('productbatch') ? '<colgroup><col style="width: 30%"><col style="width: 40%"><col style="width: 14%"><col style="width: 8%"><col style="width: 8%"></colgroup>' : '<colgroup><col style="width: 34%"><col style="width: 44%"><col style="width: 14%"><col style="width: 8%"></colgroup>');
+	print '<thead><tr><th>'.$langs->trans('Warehouse').'</th><th>'.$langs->trans('Product').'</th><th class="right">'.$langs->trans('Stock').'</th>';
 	if (isModEnabled('productbatch')) {
 		print '<th class="center">'.$langs->trans('DoliDeskLots').'</th>';
 	}
-	print '<th></th></tr>';
+	print '<th></th></tr></thead><tbody>';
 	foreach ($pagerows as $row) {
-		print '<tr class="oddeven'.((float) $row->qty < 0 ? ' dolidesk-negative' : '').'">';
-		print '<td class="tdoverflowmax200">'.$warehouselink($row).'</td>';
-		print '<td class="tdoverflowmax300">'.$productlink($row).'</td>';
+		print '<tr'.((float) $row->qty < 0 ? ' class="dd-neg"' : '').'>';
+		print '<td>'.$warehouselink($row).'</td>';
+		print '<td>'.$productlink($row).'</td>';
 		print '<td class="right nowraponall'.((float) $row->qty < 0 ? ' error' : '').'">'.price((float) $row->qty, 0, $langs, 0, -1, -1).$unit($row).'</td>';
 		if (isModEnabled('productbatch')) {
 			print '<td class="center">'.($row->tobatch ? '<a href="'.$_SERVER['PHP_SELF'].'?view=lot&search_warehouse='.((int) $row->fk_entrepot).'&search_all='.urlencode((string) $row->pref).'">'.((int) $row->nblots).'</a>' : '').'</td>';
@@ -425,13 +432,16 @@ if ($view == 'lot') {
 	$colspan = (isModEnabled('productbatch') ? 5 : 4);
 }
 if (empty($pagerows)) {
-	print '<tr class="oddeven"><td colspan="'.$colspan.'"><span class="opacitymedium">'.$langs->trans('NoRecordFound').'</span></td></tr>';
+	print '<tr><td colspan="'.$colspan.'"><span class="dd-sub">'.$langs->trans('NoRecordFound').'</span></td></tr>';
 }
-print '</table>';
+print '</tbody></table>';
 print '</div>';
-print dol_get_fiche_end();
-
-print '<div class="opacitymedium margintoponly">'.$langs->trans('DoliDeskStockNote').'</div>';
+if ($nbtotal > $limit) {
+	print '<div class="dd-pager">';
+	print_barre_liste('', $page, $_SERVER['PHP_SELF'], $param, '', '', '', count($pagerows), $nbtotal, '', 0, '', '', $limit, 1, 0, 1);
+	print '</div>';
+}
+print '</div>';
 
 llxFooter();
 $db->close();
