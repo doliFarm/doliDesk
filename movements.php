@@ -156,7 +156,8 @@ $form = new Form($db);
 $title = $langs->trans('DoliDeskMenuMovements');
 llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js?v='.filemtime(__DIR__.'/js/dolidesk.js')), array('/dolidesk/css/dolidesk.css?v='.filemtime(__DIR__.'/css/dolidesk.css')), '', 'mod-dolidesk page-movements dolidesk-look');
 
-// Header as in the list of contacts: title and subtitle
+// Header as in the list of contacts: title and subtitle; "Back to list" on the right goes back to Stock and lots
+print '<div class="dd-topbar"><a class="dd-back" href="'.dol_buildpath('/dolidesk/stock.php', 1).'">'.$langs->trans('BackToList').'</a></div>';
 print '<div class="dd-header"><div>';
 print '<h1>'.dol_escape_htmltag($title).'</h1>';
 print '<p>'.$langs->trans('DoliDeskMovementsIntro').'</p>';
