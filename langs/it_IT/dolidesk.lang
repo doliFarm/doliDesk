@@ -251,3 +251,5 @@ DoliDeskCategoryTreeSuppliers = fornitori
 DoliDeskCategoryTreePeople = persone
 DoliDeskHideCoreContactMenu = Nascondi i blocchi "Soggetto terzo" e "Persone/indirizzi" del menu di sinistra
 DoliDeskHideCoreContactMenuHelp = Nell'area Contatti i due blocchi di Dolibarr non compaiono: i loro titoli riportavano alla home dell'area e le loro voci (nuovo, elenco, clienti, potenziali, fornitori, persone) sono nell'Elenco contatti. Le altre voci di Dolibarr restano.
+DoliDeskMenuPeople = Persone
+DoliDeskMenuCompanies = Aziende ed enti
