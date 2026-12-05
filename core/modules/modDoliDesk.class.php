@@ -348,7 +348,7 @@ class modDoliDesk extends DolibarrModules
 			'titre' => 'DoliDeskMenuMovements',
 			'mainmenu' => 'products',
 			'leftmenu' => 'dolidesk_stock_movements',
-			'url' => '/product/stock/movement_list.php',
+			'url' => '/dolidesk/movements.php',
 			'langs' => 'dolidesk@dolidesk',
 			'position' => 15,
 			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("stock")',

@@ -207,7 +207,7 @@ print '<h1>'.dol_escape_htmltag($title).'</h1>';
 print '<p>'.$langs->trans('DoliDeskStockIntro').'</p>';
 print '</div><div class="dd-actions">';
 print '<a class="dd-link-secondary" href="'.DOL_URL_ROOT.'/product/stock/stockatdate.php">'.img_picto('', 'fa-calendar-alt', 'class="pictofixedwidth"').$langs->trans('StockAtDate').'</a>';
-print '<a class="dd-link-secondary" href="'.DOL_URL_ROOT.'/product/stock/movement_list.php">'.img_picto('', 'fa-exchange-alt', 'class="pictofixedwidth"').$langs->trans('Movements').'</a>';
+print '<a class="dd-link-secondary" href="'.dol_buildpath('/dolidesk/movements.php', 1).'">'.img_picto('', 'fa-exchange-alt', 'class="pictofixedwidth"').$langs->trans('Movements').'</a>';
 if (dolideskSimpleProductOn() && ($user->hasRight('produit', 'creer') || $user->hasRight('service', 'creer'))) {
 	print '<a class="dd-button" href="'.dol_buildpath('/dolidesk/newproduct.php', 1).'">+ '.$langs->trans('DoliDeskNewProduct').'</a>';
 }
