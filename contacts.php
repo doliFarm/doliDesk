@@ -97,6 +97,13 @@ $filters = array(
 	'issue' => GETPOST('search_issue', 'aZ09'),
 	'status' => GETPOST('search_status', 'aZ09') === 'all' ? 'all' : 'active',
 );
+// Empty values of the selects of Dolibarr
+if ($filters['sale'] < 0) {
+	$filters['sale'] = 0;
+}
+if ($filters['issue'] === '-1') {
+	$filters['issue'] = '';
+}
 if (GETPOST('button_removefilter', 'alpha') || GETPOST('button_removefilter.x', 'alpha')) {
 	$filters = array('search_all' => '', 'type' => '', 'role' => '', 'sale' => 0, 'town' => '', 'issue' => '', 'status' => 'active');
 }
@@ -160,7 +167,7 @@ if ($action == 'exportcsv' && $sqlbase !== '') {
 		fputcsv($out, array(
 			$langs->transnoentities($obj->kind == 'c' ? 'DoliDeskCompany' : 'DoliDeskPerson'),
 			trim(($obj->kind == 'p' ? $obj->firstname.' ' : '').$obj->name),
-			implode(', ', $roles[$obj->kind.$obj->id] ?? array()),
+			implode(', ', array_keys($roles[$obj->kind.$obj->id] ?? array())),
 			(string) $obj->vat, (string) $obj->cf, (string) $obj->email, (string) $obj->phone, (string) $obj->town,
 			(string) $obj->socname, (string) $obj->job, implode(', ', $dataissues),
 			dol_print_date($db->jdate($obj->updated), 'dayhour'),
@@ -178,7 +185,7 @@ if ($action == 'exportcsv' && $sqlbase !== '') {
 $form = new Form($db);
 $title = $langs->trans('DoliDeskContacts');
 
-llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolidesk page-contacts');
+llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js'), array('/dolidesk/css/dolidesk.css'), '', 'mod-dolidesk page-contacts dolidesk-look');
 
 $nbtotal = 0;
 $rows = array();
@@ -228,152 +235,158 @@ foreach (array('search_all' => 'search_all', 'type' => 'search_type', 'role' => 
 	}
 }
 
-// Buttons: add a contact (guided page: company from the VAT number, duplicates, roles, contact person; or a person)
-$newbuttons = '';
-if ($user->hasRight('societe', 'creer') || $user->hasRight('societe', 'contact', 'creer')) {
-	$newbuttons .= dolGetButtonTitle($langs->trans('DoliDeskAddContact'), '', 'fa fa-plus-circle', dol_buildpath('/dolidesk/newcontact.php', 1));
-}
+// Header: title, totals, main button "Add contact" (guided page) and export of the filtered list
+print '<div class="dd-header"><div>';
+print '<h1>'.dol_escape_htmltag($title).'</h1>';
+print '<p>'.$langs->trans('DoliDeskContactsIntro', $totals['c'], $totals['p']).'</p>';
+print '</div><div class="dd-actions">';
 if ($user->hasRight('societe', 'export') && $nbtotal > 0) {
-	$newbuttons .= dolGetButtonTitle($langs->trans('DoliDeskExportCsv'), '', 'fa fa-file-csv', $_SERVER['PHP_SELF'].'?action=exportcsv&token='.newToken().'&sortfield='.urlencode($sortfield).'&sortorder='.urlencode($sortorder).$param);
+	print '<a class="dd-link-secondary" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?action=exportcsv&token='.newToken().'&sortfield='.urlencode($sortfield).'&sortorder='.urlencode($sortorder).$param).'">'.img_picto('', 'fa-file-csv', 'class="pictofixedwidth"').$langs->trans('DoliDeskExportCsv').'</a>';
 }
+if ($user->hasRight('societe', 'creer') || $user->hasRight('societe', 'contact', 'creer')) {
+	print '<a class="dd-button" href="'.dol_buildpath('/dolidesk/newcontact.php', 1).'">+ '.$langs->trans('DoliDeskAddContact').'</a>';
+}
+print '</div></div>';
 
-print '<form method="POST" id="searchFormList" action="'.$_SERVER['PHP_SELF'].'">';
-print '<input type="hidden" name="token" value="'.newToken().'">';
-print '<input type="hidden" name="contextpage" value="'.dol_escape_htmltag($contextpage).'">';
-print '<input type="hidden" name="sortfield" value="'.dol_escape_htmltag($sortfield).'">';
-print '<input type="hidden" name="sortorder" value="'.dol_escape_htmltag($sortorder).'">';
-print '<input type="hidden" name="page" value="'.((int) $page).'">';
-
-print_barre_liste($title, $page, $_SERVER['PHP_SELF'], $param, $sortfield, $sortorder, '', count($rows), $nbtotal, 'contact', 0, $newbuttons, '', $limit, 0, 0, 1);
-
-print '<div class="opacitymedium marginbottomonly">'.$langs->trans('DoliDeskContactsIntro', $totals['c'], $totals['p']).'</div>';
-
-// Filters
-$typeoptions = array('company' => $langs->trans('DoliDeskCompanies'), 'person' => $langs->trans('DoliDeskPeople'));
-$roleoptions = array('customer' => $langs->trans('Customer'), 'prospect' => $langs->trans('Prospect'), 'supplier' => $langs->trans('Supplier'));
+// Filters: search, then type and role as chips; sales representative, town, data and closed ones under "+ ..."
+$roleoptions = array('customer' => array($langs->trans('Customer'), 'blue'), 'prospect' => array($langs->trans('Prospect'), 'blue'), 'supplier' => array($langs->trans('Supplier'), 'orange'));
 foreach ($hookroles as $code => $def) {
-	$roleoptions['hook_'.$code] = $def['label'];
+	$roleoptions['hook_'.$code] = array($def['label'], 'green');
 }
-$cattypes = array(2 => 'CustomersProspectsCategoriesShort', 1 => 'SuppliersCategoriesShort', 4 => 'ContactCategoriesShort');
-foreach (dolideskContactCategories($db) as $catid => $def) {
-	$roleoptions['cat_'.$catid] = $def['label'].' ('.$langs->trans($cattypes[$def['type']]).')';
+// Categories (the root of the tree "Roles" is not a role); a name used in two trees shows the tree
+$categories = dolideskContactCategories($db);
+unset($categories[getDolGlobalInt('DOLIDESK_ROLES_CATEGORY')]);
+$catnames = array_count_values(array_map(function ($def) {
+	return $def['label'];
+}, $categories));
+$cattypes = array(2 => 'DoliDeskCategoryTreeCustomers', 1 => 'DoliDeskCategoryTreeSuppliers', 4 => 'DoliDeskCategoryTreePeople');
+foreach ($categories as $catid => $def) {
+	$roleoptions['cat_'.$catid] = array($def['label'].($catnames[$def['label']] > 1 ? ' ('.$langs->trans($cattypes[$def['type']] ?? 'Category').')' : ''), '');
 }
 $issueoptions = array('any' => $langs->trans('DoliDeskToComplete'));
 foreach ($issues as $code => $label) {
 	$issueoptions[$code] = $langs->trans($label);
 }
+$moreopen = ($filters['sale'] || $filters['town'] !== '' || $filters['issue'] !== '' || $filters['status'] == 'all');
 
-print '<div class="liste_titre liste_titre_bydiv centpercent">';
-print '<div class="divsearchfield">'.img_picto('', 'search', 'class="pictofixedwidth"').'<input type="text" class="minwidth300" name="search_all" value="'.dol_escape_htmltag($filters['search_all']).'" placeholder="'.dol_escape_htmltag($langs->trans('DoliDeskSearchPlaceholder')).'" autofocus></div>';
-print '<div class="divsearchfield">'.$form->selectarray('search_type', $typeoptions, $filters['type'], $langs->trans('DoliDeskAllTypes'), 0, 0, '', 0, 0, 0, '', 'minwidth150').'</div>';
-print '<div class="divsearchfield">'.$form->selectarray('search_role', $roleoptions, $filters['role'], $langs->trans('DoliDeskAllRoles'), 0, 0, '', 0, 0, 0, '', 'minwidth200').'</div>';
-if ($user->hasRight('societe', 'client', 'voir')) {
-	print '<div class="divsearchfield">'.$form->select_dolusers($filters['sale'], 'search_sale', $langs->trans('DoliDeskAllSales'), null, 0, '', '', '0', 0, 0, '', 0, '', 'minwidth150').'</div>';
+print '<form method="GET" id="searchFormList" action="'.$_SERVER['PHP_SELF'].'">';
+print '<input type="hidden" name="sortfield" value="'.dol_escape_htmltag($sortfield).'">';
+print '<input type="hidden" name="sortorder" value="'.dol_escape_htmltag($sortorder).'">';
+print '<input type="hidden" name="search_type" id="search_type" value="'.dol_escape_htmltag($filters['type']).'">';
+print '<input type="hidden" name="search_role" id="search_role" value="'.dol_escape_htmltag($filters['role']).'">';
+if ($limit != $conf->liste_limit) {
+	print '<input type="hidden" name="limit" value="'.((int) $limit).'">';
 }
-print '<div class="divsearchfield"><input type="text" class="maxwidth150" name="search_town" value="'.dol_escape_htmltag($filters['town']).'" placeholder="'.dol_escape_htmltag($langs->trans('Town')).'"></div>';
-print '<div class="divsearchfield">'.$form->selectarray('search_issue', $issueoptions, $filters['issue'], $langs->trans('DoliDeskAllData'), 0, 0, '', 0, 0, 0, '', 'minwidth150').'</div>';
-print '<div class="divsearchfield"><label><input type="checkbox" name="search_status" value="all"'.($filters['status'] == 'all' ? ' checked' : '').'> '.$langs->trans('DoliDeskIncludeClosed').'</label></div>';
-print '<div class="divsearchfield">'.$form->showFilterButtons().'</div>';
+print '<div class="dd-card dd-filters">';
+print '<label class="dd-search">'.$langs->trans('DoliDeskSearchLabel');
+print '<input type="search" name="search_all" value="'.dol_escape_htmltag($filters['search_all']).'" placeholder="'.dol_escape_htmltag($langs->trans('DoliDeskSearchExample')).'" autofocus></label>';
+print '<div class="dd-chips">';
+print '<span class="dd-chips-label">'.$langs->trans('Type').'</span>';
+foreach (array('' => $langs->trans('All'), 'company' => $langs->trans('DoliDeskCompanies'), 'person' => $langs->trans('DoliDeskPeople')) as $code => $label) {
+	print '<button type="button" class="dd-chip'.($filters['type'] === $code ? ' dd-on' : '').'" data-field="search_type" data-value="'.$code.'">'.dol_escape_htmltag($label).'</button>';
+}
+print '<span class="dd-gap"></span>';
+print '<span class="dd-chips-label">'.$langs->trans('DoliDeskRole').'</span>';
+foreach ($roleoptions as $code => $def) {
+	print '<button type="button" class="dd-chip'.($filters['role'] === (string) $code ? ' dd-on' : '').'" data-field="search_role" data-value="'.dol_escape_htmltag((string) $code).'">'.dol_escape_htmltag($def[0]).'</button>';
+}
+print '<button type="button" class="dd-chip dd-more" data-target="dd-more-filters">+ '.$langs->trans('DoliDeskMoreFilters').'</button>';
 print '</div>';
-
-print '<div class="div-table-responsive">';
-print '<table class="tagtable nobottomiftotal liste">';
-print '<tr class="liste_titre">';
-print_liste_field_titre('Name', $_SERVER['PHP_SELF'], 'name', '', $param, '', $sortfield, $sortorder);
-print_liste_field_titre('DoliDeskRoles', $_SERVER['PHP_SELF'], '', '', $param, '', $sortfield, $sortorder);
-print_liste_field_titre('DoliDeskVatOrCf', $_SERVER['PHP_SELF'], '', '', $param, '', $sortfield, $sortorder);
-print_liste_field_titre('DoliDeskReferentOrCompany', $_SERVER['PHP_SELF'], '', '', $param, '', $sortfield, $sortorder);
-print_liste_field_titre('DoliDeskReach', $_SERVER['PHP_SELF'], '', '', $param, '', $sortfield, $sortorder);
-print_liste_field_titre('Town', $_SERVER['PHP_SELF'], 'town', '', $param, '', $sortfield, $sortorder);
-print_liste_field_titre('SalesRepresentatives', $_SERVER['PHP_SELF'], '', '', $param, '', $sortfield, $sortorder);
-print_liste_field_titre('DoliDeskData', $_SERVER['PHP_SELF'], '', '', $param, '', $sortfield, $sortorder);
-print_liste_field_titre('DateModificationShort', $_SERVER['PHP_SELF'], 'updated', '', $param, '', $sortfield, $sortorder, 'center ');
-print '</tr>';
-
-$company = new Societe($db);
-$contact = new Contact($db);
-foreach ($rows as $obj) {
-	$key = $obj->kind.$obj->id;
-	print '<tr class="oddeven'.(empty($obj->active) ? ' opacitymedium' : '').'">';
-	// Name: link to the simple card (or to the card of Dolibarr when the simple card is off)
-	print '<td class="tdoverflowmax250">';
-	if ($obj->kind == 'c') {
-		$company->id = (int) $obj->id;
-		$company->name = (string) $obj->name;
-		$company->name_alias = (string) $obj->alias;
-		$company->client = (int) $obj->client;
-		$company->fournisseur = (int) $obj->fournisseur;
-		$company->status = (int) $obj->active;
-		print (dolideskSimpleCardOn() ? dolideskCardLink('c', (int) $obj->id, (string) $obj->name) : $company->getNomUrl(1));
-		print ' <span class="badge badge-secondary">'.$langs->trans('DoliDeskCompany').'</span>';
-	} else {
-		$contact->id = (int) $obj->id;
-		$contact->lastname = (string) $obj->name;
-		$contact->firstname = (string) $obj->firstname;
-		$contact->statut = (int) $obj->active;
-		print (dolideskSimpleCardOn() ? dolideskCardLink('p', (int) $obj->id, trim($obj->firstname.' '.$obj->name)) : $contact->getNomUrl(1));
-		print ' <span class="badge badge-info">'.$langs->trans('DoliDeskPerson').'</span>';
-	}
-	print '</td>';
-	// Roles
-	print '<td class="tdoverflowmax200">';
-	foreach ($roles[$key] ?? array() as $label) {
-		print '<span class="badge badge-status4 marginrightonly">'.dol_escape_htmltag($label).'</span>';
-	}
-	print '</td>';
-	// VAT number or tax code
-	print '<td class="nowraponall">'.dol_escape_htmltag($obj->vat !== '' && $obj->vat !== null ? $obj->vat : (string) $obj->cf).'</td>';
-	// People of the company, or company and job of the person
-	print '<td class="tdoverflowmax250">';
-	if ($obj->kind == 'c') {
-		$people = $links['people'][(int) $obj->id] ?? array();
-		$names = array();
-		foreach ($people as $person) {
-			$names[] = '<a href="'.dol_escape_htmltag(dolideskCardUrl('p', (int) $person['id'])).'">'.dol_escape_htmltag($person['name']).'</a>'.($person['job'] !== '' ? ' <span class="opacitymedium">('.dol_escape_htmltag($person['job']).')</span>' : '');
-		}
-		print implode(', ', $names);
-	} elseif ((int) $obj->socid > 0) {
-		print '<a href="'.dol_escape_htmltag(dolideskCardUrl('c', (int) $obj->socid)).'">'.dol_escape_htmltag((string) $obj->socname).'</a>';
-		if ((string) $obj->job !== '') {
-			print ' <span class="opacitymedium">('.dol_escape_htmltag($obj->job).')</span>';
-		}
-	}
-	print '</td>';
-	// Email and phone
-	print '<td class="tdoverflowmax200">';
-	if ((string) $obj->email !== '') {
-		print dol_print_email($obj->email, 0, 0, 1, 0, 1, 1).' ';
-	}
-	if ((string) $obj->phone !== '') {
-		print dol_print_phone($obj->phone, '', 0, 0, 'AC_TEL', ' ', 'phone');
-	}
-	print '</td>';
-	print '<td class="tdoverflowmax150">'.dol_escape_htmltag((string) $obj->town).'</td>';
-	print '<td class="tdoverflowmax150">'.dol_escape_htmltag(implode(', ', $links['sales'][(int) $obj->id] ?? array())).'</td>';
-	// Data to complete
-	print '<td>';
-	$dataissues = 0;
-	foreach ($issues as $code => $label) {
-		if (!empty($obj->{'iss_'.$code})) {
-			print '<span class="badge badge-'.($code == 'duplicate' ? 'danger' : 'warning').' marginrightonly">'.$langs->trans($label).'</span>';
-			$dataissues++;
-		}
-	}
-	if (!$dataissues) {
-		print '<span class="opacitymedium">'.$langs->trans('DoliDeskDataComplete').'</span>';
-	}
-	print '</td>';
-	print '<td class="center nowraponall">'.dol_print_date($db->jdate($obj->updated), 'day').'</td>';
-	print '</tr>';
+print '<div id="dd-more-filters" class="dd-more-filters'.($moreopen ? '' : ' dd-hidden').'">';
+if ($user->hasRight('societe', 'client', 'voir')) {
+	print '<span>'.$langs->trans('DoliDeskTechnician').' '.$form->select_dolusers($filters['sale'] > 0 ? $filters['sale'] : -1, 'search_sale', $langs->trans('DoliDeskAllSales'), null, 0, '', '', '0', 0, 0, '', 0, '', 'minwidth150').'</span>';
 }
-if (empty($rows)) {
-	print '<tr class="oddeven"><td colspan="9"><span class="opacitymedium">'.$langs->trans('NoRecordFound').'</span></td></tr>';
-}
-print '</table>';
+print '<span>'.$langs->trans('Town').' <input type="text" class="maxwidth150" name="search_town" value="'.dol_escape_htmltag($filters['town']).'"></span>';
+print '<span>'.$langs->trans('DoliDeskData').' '.$form->selectarray('search_issue', $issueoptions, $filters['issue'], $langs->trans('DoliDeskAllData'), 0, 0, '', 0, 0, 0, '', 'minwidth150').'</span>';
+print '<label><input type="checkbox" name="search_status" value="all"'.($filters['status'] == 'all' ? ' checked' : '').'> '.$langs->trans('DoliDeskIncludeClosed').'</label>';
+print '<button type="submit" class="dd-chip dd-on" name="button_search" value="1">'.$langs->trans('Search').'</button>';
+print '<a href="'.$_SERVER['PHP_SELF'].'?button_removefilter=1">'.$langs->trans('RemoveFilter').'</a>';
+print '</div>';
 print '</div>';
 print '</form>';
 
-print '<div class="opacitymedium margintoponly">'.$langs->trans('DoliDeskContactsNote').'</div>';
+// Table
+$sorturl = function ($field, $label) use ($param, $sortfield, $sortorder) {
+	$order = ($sortfield == $field && strtoupper($sortorder) == 'ASC' ? 'DESC' : 'ASC');
+	$arrow = ($sortfield == $field ? (strtoupper($sortorder) == 'ASC' ? ' &#9650;' : ' &#9660;') : '');
+	return '<a href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?sortfield='.$field.'&sortorder='.$order.$param).'">'.$label.$arrow.'</a>';
+};
+print '<div class="dd-card dd-table-wrap">';
+print '<table class="dd-table">';
+print '<colgroup><col style="width: 21%"><col style="width: 16%"><col style="width: 13%"><col style="width: 19%"><col style="width: 10%"><col style="width: 10%"><col style="width: 11%"></colgroup>';
+print '<thead><tr>';
+print '<th>'.$sorturl('name', $langs->trans('Name')).'</th>';
+print '<th>'.$langs->trans('DoliDeskRoles').'</th>';
+print '<th>'.$langs->trans('DoliDeskVatOrCf').'</th>';
+print '<th>'.$langs->trans('DoliDeskReferentOrCompany').'</th>';
+print '<th>'.$sorturl('town', $langs->trans('Town')).'</th>';
+print '<th>'.$langs->trans('DoliDeskTechnician').'</th>';
+print '<th>'.$langs->trans('DoliDeskData').'</th>';
+print '</tr></thead><tbody>';
+
+foreach ($rows as $obj) {
+	$key = $obj->kind.$obj->id;
+	print '<tr'.(empty($obj->active) ? ' class="dd-inactive"' : '').'>';
+	// Name: link to the simple card (or to the card of Dolibarr when the simple card is off), kind below
+	$name = ($obj->kind == 'c' ? (string) $obj->name : trim($obj->firstname.' '.$obj->name));
+	$url = (dolideskSimpleCardOn() ? dolideskCardUrl($obj->kind, (int) $obj->id) : ($obj->kind == 'c' ? DOL_URL_ROOT.'/societe/card.php?socid='.((int) $obj->id) : DOL_URL_ROOT.'/contact/card.php?id='.((int) $obj->id)));
+	print '<td><a class="dd-name" href="'.dol_escape_htmltag($url).'">'.dol_escape_htmltag($name).'</a>';
+	if ($obj->kind == 'c' && (string) $obj->alias !== '') {
+		print ' <span class="dd-sub">('.dol_escape_htmltag($obj->alias).')</span>';
+	}
+	print '<br><span class="dd-sub">'.$langs->trans($obj->kind == 'c' ? 'DoliDeskCompany' : 'DoliDeskPerson').(empty($obj->active) ? ' &middot; '.$langs->trans('DoliDeskClosed') : '').'</span></td>';
+	// Roles
+	print '<td>';
+	foreach ($roles[$key] ?? array() as $label => $tone) {
+		print '<span class="dd-role'.($tone !== '' ? ' dd-'.$tone : '').'">'.dol_escape_htmltag($label).'</span>';
+	}
+	print '</td>';
+	// VAT number or tax code
+	print '<td class="dd-num">'.dol_escape_htmltag($obj->vat !== '' && $obj->vat !== null ? $obj->vat : (string) $obj->cf).'</td>';
+	// People of the company, or company and job of the person
+	print '<td>';
+	if ($obj->kind == 'c') {
+		$names = array();
+		foreach ($links['people'][(int) $obj->id] ?? array() as $person) {
+			$names[] = '<a href="'.dol_escape_htmltag(dolideskCardUrl('p', (int) $person['id'])).'">'.dol_escape_htmltag($person['name']).'</a>'.($person['job'] !== '' ? ' <span class="dd-sub">('.dol_escape_htmltag($person['job']).')</span>' : '');
+		}
+		print ($names ? implode(', ', $names) : '<span class="dd-sub">&mdash;</span>');
+	} elseif ((int) $obj->socid > 0) {
+		print '<a href="'.dol_escape_htmltag(dolideskCardUrl('c', (int) $obj->socid)).'">'.dol_escape_htmltag((string) $obj->socname).'</a>';
+		if ((string) $obj->job !== '') {
+			print ' <span class="dd-sub">('.dol_escape_htmltag($obj->job).')</span>';
+		}
+	} else {
+		print '<span class="dd-sub">&mdash;</span>';
+	}
+	print '</td>';
+	print '<td>'.dol_escape_htmltag((string) $obj->town).'</td>';
+	$sales = $links['sales'][(int) $obj->id] ?? array();
+	print '<td>'.($obj->kind == 'c' && $sales ? dol_escape_htmltag(implode(', ', $sales)) : '<span class="dd-sub">&mdash;</span>').'</td>';
+	// Data to complete
+	$dataissues = array();
+	foreach ($issues as $code => $label) {
+		if (!empty($obj->{'iss_'.$code})) {
+			$dataissues[] = $langs->trans($label);
+		}
+	}
+	print '<td>'.($dataissues ? '<span class="dd-warn">'.dol_escape_htmltag(implode(', ', $dataissues)).'</span>' : '<span class="dd-ok">'.$langs->trans('DoliDeskDataComplete').'</span>').'</td>';
+	print '</tr>';
+}
+if (empty($rows)) {
+	print '<tr><td colspan="7"><span class="dd-sub">'.$langs->trans('NoRecordFound').'</span></td></tr>';
+}
+print '</tbody></table>';
+print '</div>';
+
+// Pages
+if ($nbtotal > $limit) {
+	print '<div class="dd-pager">';
+	print_barre_liste('', $page, $_SERVER['PHP_SELF'], '&sortfield='.urlencode($sortfield).'&sortorder='.urlencode($sortorder).$param, $sortfield, $sortorder, '', count($rows), $nbtotal, '', 0, '', '', $limit, 1, 0, 1);
+	print '</div>';
+}
+
+print '<p class="dd-note">'.$langs->trans('DoliDeskContactsNote').'</p>';
 
 llxFooter();
 $db->close();

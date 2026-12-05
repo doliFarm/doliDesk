@@ -90,7 +90,7 @@ DoliDeskVatOrCf = P.IVA / CF
 DoliDeskReferentOrCompany = Referenti / azienda
 DoliDeskReach = Recapiti
 DoliDeskExportCsv = Esporta CSV
-DoliDeskContactsIntro = Aziende, enti e persone in un solo elenco: %s aziende ed enti e %s persone attivi.
+DoliDeskContactsIntro = Aziende, enti e persone in un solo elenco. %s aziende ed enti · %s persone
 DoliDeskSearchPlaceholder = Nome, P.IVA, codice fiscale, email, telefono o referente
 DoliDeskAllTypes = Aziende e persone
 DoliDeskAllRoles = Tutti i ruoli
@@ -245,3 +245,14 @@ DoliDeskStockLimitHelp = Sotto la soglia il prodotto compare in "Sotto soglia" e
 DoliDeskNewProductHelp = Gli altri dati (dogana, contabilità, misure, codici a barre, prezzi per cliente) restano nella scheda completa di Dolibarr.
 DoliDeskSaveAndAddAnother = Salva e aggiungi un altro
 DoliDeskProductAdded = Prodotto %s creato
+
+# Look of the list of contacts
+DoliDeskSearchLabel = Cerca per nome, P.IVA, codice fiscale, email, telefono o referente
+DoliDeskSearchExample = es. 01234567890, rossi, @pec
+DoliDeskRole = Ruolo
+DoliDeskMoreFilters = Tecnico, comune, stato
+DoliDeskTechnician = Tecnico
+DoliDeskClosed = chiuso
+DoliDeskCategoryTreeCustomers = clienti
+DoliDeskCategoryTreeSuppliers = fornitori
+DoliDeskCategoryTreePeople = persone

@@ -226,7 +226,7 @@ function dolideskContactsSql($db, $user, $filters, $hookroles = array())
  * @param	Translate	$langs	Languages
  * @param	array<int,object>	$rows	Rows of the list
  * @param	array<string,array{label:string,socids:int[]}>	$hookroles	Roles added by other modules
- * @return	array<string,string[]>	"c<id>" or "p<id>" => labels
+ * @return	array<string,array<string,string>>	"c<id>" or "p<id>" => array(label => tone of the chip: blue, orange, green, purple or empty)
  */
 function dolideskContactRoles($db, $langs, $rows, $hookroles = array())
 {
@@ -239,17 +239,17 @@ function dolideskContactRoles($db, $langs, $rows, $hookroles = array())
 		if ($row->kind == 'c') {
 			$socids[] = (int) $row->id;
 			if (in_array((int) $row->client, array(1, 3))) {
-				$out[$k][] = $langs->trans('Customer');
+				$out[$k][$langs->trans('Customer')] = 'blue';
 			}
 			if (in_array((int) $row->client, array(2, 3))) {
-				$out[$k][] = $langs->trans('Prospect');
+				$out[$k][$langs->trans('Prospect')] = 'blue';
 			}
 			if ((int) $row->fournisseur == 1) {
-				$out[$k][] = $langs->trans('Supplier');
+				$out[$k][$langs->trans('Supplier')] = 'orange';
 			}
 			foreach ($hookroles as $def) {
 				if (in_array((int) $row->id, array_map('intval', (array) $def['socids']), true)) {
-					$out[$k][] = (string) $def['label'];
+					$out[$k][(string) $def['label']] = 'green';
 				}
 			}
 		} else {
@@ -259,18 +259,18 @@ function dolideskContactRoles($db, $langs, $rows, $hookroles = array())
 	if (isModEnabled('category')) {
 		$queries = array();
 		if ($socids) {
-			$queries[] = array('c', "SELECT cs.fk_soc as id, c.label FROM ".$db->prefix()."categorie_societe as cs INNER JOIN ".$db->prefix()."categorie as c ON c.rowid = cs.fk_categorie WHERE cs.fk_soc IN (".implode(',', $socids).")");
-			$queries[] = array('c', "SELECT cf.fk_soc as id, c.label FROM ".$db->prefix()."categorie_fournisseur as cf INNER JOIN ".$db->prefix()."categorie as c ON c.rowid = cf.fk_categorie WHERE cf.fk_soc IN (".implode(',', $socids).")");
+			$queries[] = array('c', 'purple', "SELECT cs.fk_soc as id, c.label FROM ".$db->prefix()."categorie_societe as cs INNER JOIN ".$db->prefix()."categorie as c ON c.rowid = cs.fk_categorie WHERE cs.fk_soc IN (".implode(',', $socids).")");
+			$queries[] = array('c', 'orange', "SELECT cf.fk_soc as id, c.label FROM ".$db->prefix()."categorie_fournisseur as cf INNER JOIN ".$db->prefix()."categorie as c ON c.rowid = cf.fk_categorie WHERE cf.fk_soc IN (".implode(',', $socids).")");
 		}
 		if ($contactids) {
-			$queries[] = array('p', "SELECT cc.fk_socpeople as id, c.label FROM ".$db->prefix()."categorie_contact as cc INNER JOIN ".$db->prefix()."categorie as c ON c.rowid = cc.fk_categorie WHERE cc.fk_socpeople IN (".implode(',', $contactids).")");
+			$queries[] = array('p', '', "SELECT cc.fk_socpeople as id, c.label FROM ".$db->prefix()."categorie_contact as cc INNER JOIN ".$db->prefix()."categorie as c ON c.rowid = cc.fk_categorie WHERE cc.fk_socpeople IN (".implode(',', $contactids).")");
 		}
 		foreach ($queries as $q) {
-			$resql = $db->query($q[1]." ORDER BY c.label");
+			$resql = $db->query($q[2]." ORDER BY c.label");
 			while ($resql && ($obj = $db->fetch_object($resql))) {
 				$k = $q[0].((int) $obj->id);
-				if (!in_array($obj->label, $out[$k], true)) {
-					$out[$k][] = (string) $obj->label;
+				if (!isset($out[$k][(string) $obj->label])) {
+					$out[$k][(string) $obj->label] = $q[1];
 				}
 			}
 		}

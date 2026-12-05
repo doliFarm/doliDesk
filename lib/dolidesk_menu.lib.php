@@ -83,7 +83,6 @@ function dolideskSimpleMenu($db, $user, $langs, $menu)
 
 	$out = array();
 	$out[] = dolideskMenuEntry('/dolidesk/contacts.php', $langs->trans('DoliDeskMenuContactList'), 0, $cansee, 'dolidesk_contacts', img_picto('', 'contact', 'class="paddingright pictofixedwidth"'));
-	$out[] = dolideskMenuEntry('/dolidesk/newcontact.php', $langs->trans('DoliDeskAddContact'), 1, $cancreate, 'dolidesk_contacts_new');
 	$out[] = dolideskMenuEntry('/dolidesk/contacts.php?search_issue=any', $langs->trans('DoliDeskToComplete').($counts['any'] ? ' ('.$counts['any'].')' : ''), 1, $cansee, 'dolidesk_contacts_tocomplete');
 	$out[] = dolideskMenuEntry('/dolidesk/contacts.php?search_issue=duplicate', $langs->trans('DoliDeskDuplicates').($counts['duplicate'] ? ' ('.$counts['duplicate'].')' : ''), 1, $cansee, 'dolidesk_contacts_duplicates');
 	if (isModEnabled('import') || isModEnabled('export')) {

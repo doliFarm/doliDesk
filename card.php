@@ -283,7 +283,7 @@ $form = new Form($db);
 $formcompany = new FormCompany($db);
 $title = ($kind == 'c' ? $soc->name : $contact->getFullName($langs));
 
-llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolidesk page-card');
+llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js'), array('/dolidesk/css/dolidesk.css'), '', 'mod-dolidesk page-card dolidesk-look');
 
 print '<style>
 .dolidesk-cols { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: flex-start; }

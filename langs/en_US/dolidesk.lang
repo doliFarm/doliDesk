@@ -90,7 +90,7 @@ DoliDeskVatOrCf = VAT number / tax code
 DoliDeskReferentOrCompany = Contact persons / company
 DoliDeskReach = Email and phone
 DoliDeskExportCsv = Export CSV
-DoliDeskContactsIntro = Companies, organisations and people in one list: %s companies and organisations and %s people active.
+DoliDeskContactsIntro = Companies, organisations and people in one list. %s companies and organisations · %s people
 DoliDeskSearchPlaceholder = Name, VAT number, tax code, email, phone or contact person
 DoliDeskAllTypes = Companies and people
 DoliDeskAllRoles = All roles
@@ -245,3 +245,14 @@ DoliDeskStockLimitHelp = Below the threshold the product is shown in "Below thre
 DoliDeskNewProductHelp = The other data (customs, accounting, sizes, barcodes, prices per customer) stay in the full card of Dolibarr.
 DoliDeskSaveAndAddAnother = Save and add another
 DoliDeskProductAdded = Product %s created
+
+# Look of the list of contacts
+DoliDeskSearchLabel = Search by name, VAT number, tax code, email, phone or contact person
+DoliDeskSearchExample = e.g. 01234567890, smith, @pec
+DoliDeskRole = Role
+DoliDeskMoreFilters = Technician, town, status
+DoliDeskTechnician = Technician
+DoliDeskClosed = closed
+DoliDeskCategoryTreeCustomers = customers
+DoliDeskCategoryTreeSuppliers = suppliers
+DoliDeskCategoryTreePeople = people

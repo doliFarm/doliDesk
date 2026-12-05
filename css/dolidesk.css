@@ -1,0 +1,109 @@
+/* Copyright (C) 2026 Luigi Grillo - doliFarm.com <info@dolifarm.com>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Look of the pages of doliDesk with the class "dolidesk-look" on the body: green palette, cards with round corners,
+ * filters as chips, left menu as a flat list. Loaded only by the pages of doliDesk; the pages of Dolibarr do not change.
+ */
+
+body.dolidesk-look {
+	--dd-green: #2e6b3f;
+	--dd-green-dark: #1f4c2c;
+	--dd-green-light: #e7f0e8;
+	--dd-text: #1d2521;
+	--dd-text2: #33403a;
+	--dd-muted: #5b6660;
+	--dd-border: #dfe3dc;
+	--dd-border2: #c9d0c6;
+	--dd-bg: #f4f5f1;
+	--dd-head: #f0f3ee;
+	--dd-warn: #8a4b0b;
+}
+body.dolidesk-look #id-right { background: var(--dd-bg); }
+body.dolidesk-look #id-right a:not(.butAction):not(.butActionRefused):not(.dd-button):not(.dd-chip) { color: var(--dd-green); }
+body.dolidesk-look #id-right a:not(.dd-button):not(.dd-chip):hover { color: var(--dd-green-dark); }
+
+/* Left menu: flat list, current entry in a green pill, "Full view of Dolibarr" as a small heading */
+body.dolidesk-look #id-left { background: #ffffff; border-right: 1px solid var(--dd-border); }
+body.dolidesk-look #id-left .blockvmenusearch { display: none; }
+body.dolidesk-look #id-left .blockvmenu { border: 0; background: transparent; box-shadow: none; padding: 4px 16px; }
+body.dolidesk-look #id-left .blockvmenu .menu_top,
+body.dolidesk-look #id-left .blockvmenu .menu_end,
+body.dolidesk-look #id-left .blockvmenu br,
+body.dolidesk-look #id-left .blockvmenuend { display: none; }
+body.dolidesk-look #id-left .blockvmenu .pictofixedwidth,
+body.dolidesk-look #id-left .blockvmenu .paddingright.fas,
+body.dolidesk-look #id-left .blockvmenu span.fa { display: none; }
+body.dolidesk-look #id-left .blockvmenu .menu_titre,
+body.dolidesk-look #id-left .blockvmenu .menu_contenu { padding: 0; margin: 0; }
+body.dolidesk-look #id-left .blockvmenu a.vmenu,
+body.dolidesk-look #id-left .blockvmenu a.vsmenu {
+	display: block; padding: 8px 10px; margin: 2px 0; border-radius: 6px;
+	font-size: 14px; font-weight: 400; color: var(--dd-text2); text-decoration: none;
+}
+body.dolidesk-look #id-left .blockvmenu a.vmenu:hover,
+body.dolidesk-look #id-left .blockvmenu a.vsmenu:hover { background: var(--dd-head); }
+body.dolidesk-look #id-left .blockvmenu a.dd-active { background: var(--dd-green-light); color: var(--dd-green-dark); font-weight: 600; }
+body.dolidesk-look #id-left .blockvmenulast { border-top: 1px solid #e3e7e0; margin-top: 12px; padding-top: 8px; }
+body.dolidesk-look #id-left .blockvmenulast .menu_titre a.vmenu {
+	font-size: 12px; color: var(--dd-muted); text-transform: uppercase; letter-spacing: 0.6px; padding: 4px 10px;
+}
+body.dolidesk-look #id-left .blockvmenulast a.vsmenu { font-size: 13px; color: var(--dd-muted); padding: 6px 10px; }
+
+/* Header of a page: title, subtitle, main button */
+.dd-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 18px; }
+.dd-header h1 { margin: 0; font-size: 26px; font-weight: 700; color: var(--dd-text); }
+.dd-header p { margin: 4px 0 0; color: var(--dd-muted); font-size: 14px; }
+.dd-header .dd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+a.dd-button, button.dd-button, input.dd-button {
+	display: inline-block; background: var(--dd-green); color: #ffffff !important; text-decoration: none; border: 0; cursor: pointer;
+	padding: 12px 18px; border-radius: 8px; font-weight: 600; font-size: 15px; font-family: inherit;
+}
+a.dd-button:hover, button.dd-button:hover { background: var(--dd-green-dark); color: #ffffff; }
+a.dd-link-secondary { font-size: 14px; }
+
+/* Cards */
+.dd-card { background: #ffffff; border: 1px solid var(--dd-border); border-radius: 10px; }
+.dd-filters { padding: 16px; display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+.dd-filters label.dd-search { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--dd-text2); }
+.dd-filters label.dd-search input {
+	font: inherit; font-size: 15px; padding: 11px 12px; border: 1px solid var(--dd-border2); border-radius: 8px; width: 100%; box-sizing: border-box; max-width: none;
+}
+.dd-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dd-chips .dd-chips-label { font-size: 13px; color: var(--dd-muted); margin-right: 4px; }
+.dd-chips .dd-gap { width: 16px; }
+button.dd-chip {
+	font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--dd-border2);
+	background: #ffffff; color: var(--dd-text2); cursor: pointer; line-height: 1.2;
+}
+button.dd-chip:hover { border-color: var(--dd-green); }
+button.dd-chip.dd-on { border-color: var(--dd-green); background: var(--dd-green); color: #ffffff; }
+button.dd-chip.dd-more { border-style: dashed; color: var(--dd-muted); }
+.dd-more-filters { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 13px; color: var(--dd-text2); }
+.dd-more-filters.dd-hidden { display: none; }
+
+/* Table */
+.dd-table-wrap { overflow-x: auto; }
+table.dd-table { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+table.dd-table td, table.dd-table th { overflow-wrap: break-word; }
+table.dd-table th { background: var(--dd-head); text-align: left; color: var(--dd-text2); font-weight: 600; padding: 10px 14px; }
+table.dd-table th a { color: var(--dd-text2) !important; text-decoration: none; }
+table.dd-table td { padding: 11px 14px; border-top: 1px solid #e8ebe5; vertical-align: top; }
+table.dd-table tr.dd-inactive td { opacity: 0.55; }
+table.dd-table a.dd-name { font-weight: 600; text-decoration: none; }
+table.dd-table .dd-sub { font-size: 12px; color: var(--dd-muted); }
+table.dd-table .dd-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dd-ok { color: var(--dd-green-dark); }
+.dd-warn { color: var(--dd-warn); }
+.dd-pager { margin: 10px 0 0; }
+.dd-note { margin: 14px 0 0; font-size: 13px; color: var(--dd-muted); }
+
+/* Role chips, colour by kind of role */
+.dd-role { display: inline-block; font-size: 12px; padding: 3px 8px; border-radius: 999px; margin: 2px; background: #eeeeec; color: #3d4440; white-space: nowrap; }
+.dd-role.dd-blue { background: #e6edf7; color: #22467a; }
+.dd-role.dd-orange { background: #f6ecdf; color: #7a4310; }
+.dd-role.dd-green { background: #e3efe5; color: #1f4c2c; }
+.dd-role.dd-purple { background: #efe7f5; color: #57307a; }
