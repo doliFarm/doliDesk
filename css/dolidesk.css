@@ -39,8 +39,23 @@ a.dd-button:hover, button.dd-button:hover { background: var(--dd-green-dark); co
 a.dd-button.dd-button-light, input.dd-button.dd-button-light { background: #ffffff; color: var(--dd-green) !important; border: 1px solid var(--dd-border2); }
 a.dd-button.dd-button-light:hover, input.dd-button.dd-button-light:hover { background: var(--dd-green-light); }
 a.dd-link-secondary { font-size: 14px; }
-.dd-back { margin: 4px 0 0; font-size: 14px; }
-.dd-back a { text-decoration: none; }
+.dd-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 0; font-size: 14px; }
+a.dd-back { text-decoration: none; }
+.dd-nav { display: flex; align-items: center; gap: 6px; }
+.dd-nav-count { color: var(--dd-muted); font-size: 13px; min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+.dd-nav-arrow {
+	display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px;
+	border: 1px solid var(--dd-border2); background: #ffffff; font-size: 20px; line-height: 1; text-decoration: none;
+}
+a.dd-nav-arrow:hover { border-color: var(--dd-green); background: var(--dd-green-light); }
+.dd-nav-arrow.dd-nav-off { color: var(--dd-border2); }
+/* Card: the buttons stay on the right also with a long name (the name goes on more lines) */
+.dd-header.dd-header-card { flex-wrap: nowrap; align-items: flex-start; }
+.dd-header.dd-header-card > div:first-child { flex: 1 1 auto; min-width: 0; }
+.dd-header.dd-header-card .dd-actions { flex: 0 0 auto; flex-wrap: nowrap; margin-top: 2px; }
+@media (max-width: 700px) {
+	.dd-header.dd-header-card { flex-wrap: wrap; }
+}
 
 /* Cards */
 .dd-card { background: #ffffff; border: 1px solid var(--dd-border); border-radius: 10px; }

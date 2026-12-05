@@ -476,3 +476,24 @@ function dolideskFormRow($label, $name, $value, $more = '', $required = false, $
 	$out .= '<td><input type="text" class="'.$morecss.'" name="'.$name.'" id="'.$name.'" value="'.dol_escape_htmltag($value).'"'.$more.'></td></tr>';
 	return $out;
 }
+
+/**
+ * Keys of the rows of a list in its order ("c<id>" company, "p<id>" person), for the arrows previous/next of the card
+ *
+ * @param	DoliDB	$db		Database handler
+ * @param	string	$sql	Query of dolideskContactsSql() with its ORDER BY
+ * @param	int		$max	Maximum number of keys
+ * @return	string[]		Keys
+ */
+function dolideskContactKeys($db, $sql, $max = 5000)
+{
+	$out = array();
+	if ($sql === '') {
+		return $out;
+	}
+	$resql = $db->query($sql.$db->plimit($max, 0));
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$out[] = $obj->kind.((int) $obj->id);
+	}
+	return $out;
+}

@@ -305,7 +305,29 @@ if ($action == 'vies') {
 	print $form->formconfirm($selfurl, $langs->trans('DoliDeskViesRefresh'), $text, 'confirm_vies', '', 'yes', 1, 0, 600);
 }
 
-print '<div class="dd-back"><a href="'.dol_buildpath('/dolidesk/contacts.php', 1).'">&larr; '.$langs->trans('DoliDeskBackToContacts').'</a></div>';
+// Back to the list and arrows previous/next in the order of the last list opened (all the contacts by name otherwise)
+$navkey = $kind.((int) $object->id);
+$navkeys = (isset($_SESSION['dolidesk_contacts_nav']) && is_array($_SESSION['dolidesk_contacts_nav']) ? $_SESSION['dolidesk_contacts_nav'] : array());
+if (!in_array($navkey, $navkeys, true)) {
+	$navkeys = dolideskContactKeys($db, dolideskContactsSql($db, $user, array('status' => 'all')).$db->order('u.name, u.firstname', 'ASC'));
+}
+$navpos = array_search($navkey, $navkeys, true);
+print '<div class="dd-topbar">';
+print '<a class="dd-back" href="'.dol_buildpath('/dolidesk/contacts.php', 1).'">&larr; '.$langs->trans('DoliDeskBackToContacts').'</a>';
+if ($navpos !== false && count($navkeys) > 1) {
+	$navlink = function ($key, $label, $arrow) use ($langs) {
+		if ($key === null) {
+			return '<span class="dd-nav-arrow dd-nav-off" aria-hidden="true">'.$arrow.'</span>';
+		}
+		return '<a class="dd-nav-arrow" href="'.dol_escape_htmltag(dolideskCardUrl($key[0], (int) substr($key, 1))).'" title="'.dol_escape_htmltag($langs->trans($label)).'" aria-label="'.dol_escape_htmltag($langs->trans($label)).'">'.$arrow.'</a>';
+	};
+	print '<div class="dd-nav">';
+	print $navlink($navkeys[$navpos - 1] ?? null, 'Previous', '&lsaquo;');
+	print '<span class="dd-nav-count">'.($navpos + 1).' / '.count($navkeys).'</span>';
+	print $navlink($navkeys[$navpos + 1] ?? null, 'Next', '&rsaquo;');
+	print '</div>';
+}
+print '</div>';
 
 // Header: identification, buttons, roles
 $sub = array($langs->trans($kind == 'c' ? 'DoliDeskCompany' : 'DoliDeskPerson'));
@@ -338,7 +360,7 @@ if ($kind == 'c') {
 	}
 }
 $token = '&token='.newToken();
-print '<div class="dd-header"><div>';
+print '<div class="dd-header dd-header-card"><div>';
 print '<h1>'.dol_escape_htmltag($title).'</h1>';
 print '<p>'.implode(' &middot; ', $sub).'</p>';
 print '</div><div class="dd-actions">';

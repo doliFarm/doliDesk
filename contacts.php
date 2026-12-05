@@ -210,6 +210,8 @@ if ($sqlbase !== '') {
 	while ($resql && ($obj = $db->fetch_object($resql))) {
 		$rows[] = $obj;
 	}
+	// Order of the whole list (all the pages), for the arrows previous/next of the simple card
+	$_SESSION['dolidesk_contacts_nav'] = dolideskContactKeys($db, $sqlbase.$db->order($sortable[$sortfield].', u.firstname', $sortorder));
 }
 $roles = dolideskContactRoles($db, $langs, $rows, $hookroles);
 $socids = array();
