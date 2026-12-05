@@ -108,6 +108,16 @@ if (in_array($action, array('i18non', 'i18noff'), true)) {
 	header('Location: '.$_SERVER['PHP_SELF']);
 	exit;
 }
+// Simple menu of the area of the third parties: only a setting, the menu of Dolibarr is not changed
+if (in_array($action, array('menuon', 'menuoff'), true)) {
+	if (dolibarr_set_const($db, 'DOLIDESK_SIMPLE_MENU', ($action == 'menuon' ? '1' : '0'), 'chaine', 0, '', $conf->entity) > 0) {
+		setEventMessages($langs->trans('SetupSaved'), null, 'mesgs');
+	} else {
+		setEventMessages($db->lasterror(), null, 'errors');
+	}
+	header('Location: '.$_SERVER['PHP_SELF']);
+	exit;
+}
 
 
 /*
@@ -148,6 +158,14 @@ foreach ($i18ngroups as $group => $def) {
 	print '</a></td>';
 	print '</tr>';
 }
+$on = (getDolGlobalString('DOLIDESK_SIMPLE_MENU', '1') === '1');
+print '<tr class="oddeven">';
+print '<td>'.$langs->trans("DoliDeskSimpleMenu").'<br><span class="opacitymedium small">'.$langs->trans("DoliDeskSimpleMenuHelp").'</span></td>';
+print '<td class="center"></td>';
+print '<td class="center"><a class="reposition" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?action='.($on ? 'menuoff' : 'menuon').'&token='.newToken()).'">';
+print ($on ? img_picto($langs->trans("Enabled"), 'switch_on') : img_picto($langs->trans("Disabled"), 'switch_off'));
+print '</a></td>';
+print '</tr>';
 print '</table>';
 print '</div>';
 print '<span class="opacitymedium">'.$langs->trans("DoliDeskLabelsNote", '<a href="'.DOL_URL_ROOT.'/admin/translation.php?mode=overwrite">'.$langs->trans("Translation").'</a>').'</span><br><br>';

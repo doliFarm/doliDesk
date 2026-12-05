@@ -128,3 +128,13 @@ DoliDeskRolesTreeDesc = Roles of the contacts (doliDesk): a third party can have
 DoliDeskRolePartner = Partner
 DoliDeskRoleConsultant = Consultant
 DoliDeskRolePublicBody = Public body
+
+# Simple menu
+DoliDeskMenuContactList = Contact list
+DoliDeskMenuImportExport = Import / export
+DoliDeskMenuFullView = Full view of Dolibarr
+DoliDeskMenuAllThirdParties = Third parties (all lists)
+DoliDeskMenuPeople = People and addresses
+DoliDeskMenuTagsRoles = Tags (roles)
+DoliDeskSimpleMenu = Simple menu of the contacts
+DoliDeskSimpleMenuHelp = Left menu of the area Contacts like the simple pages: list, add contact, to complete, possible duplicates; the entries of Dolibarr stay in "Full view of Dolibarr". The top menu Contacts opens the one list.

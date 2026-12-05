@@ -107,4 +107,58 @@ class ActionsDoliDesk extends CommonHookActions
 		$this->resprints = dolideskViesFormScript();
 		return 0;
 	}
+
+	/**
+	 * Left menu of the area of the third parties: the simple pages first, the menu of Dolibarr in "Full view"
+	 *
+	 * @param	array<string,mixed>				$parameters		Hook metadatas, with 'mainmenu'
+	 * @param	array<int,array<string,mixed>>	$object			Entries of the left menu
+	 * @param	?string							$action			Current action
+	 * @param	HookManager						$hookmanager	Hook manager
+	 * @return	int												0 if nothing to do, 1 to replace the entries by $this->results
+	 */
+	public function menuLeftMenuItems($parameters, &$object, &$action, $hookmanager)
+	{
+		global $langs, $user;
+
+		$this->results = array();	// With 0, Dolibarr would add the results of a previous hook as a menu entry
+		if (($parameters['mainmenu'] ?? '') !== 'companies' || !is_array($object) || !($user instanceof User)) {
+			return 0;
+		}
+		dol_include_once('/dolidesk/lib/dolidesk_menu.lib.php');
+		if (!dolideskSimpleMenuOn()) {
+			return 0;
+		}
+		$this->results = dolideskSimpleMenu($this->db, $user, $langs, $object);
+		return 1;
+	}
+
+	/**
+	 * Before the header of a page: the top menu "Contacts" (area of the third parties of Dolibarr) opens the one list of
+	 * contacts. The area of Dolibarr stays available from "Full view" (link with leftmenu=thirdparties).
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadatas
+	 * @param	mixed				$object			Not used
+	 * @param	?string				$action			Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0
+	 */
+	public function llxHeader($parameters, &$object, &$action, $hookmanager)
+	{
+		global $user;
+
+		if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || headers_sent() || !($user instanceof User) || !empty($parameters['disablehead'])) {
+			return 0;
+		}
+		$self = (string) ($_SERVER['PHP_SELF'] ?? '');
+		if (substr($self, -strlen('/societe/index.php')) !== '/societe/index.php' || GETPOST('leftmenu', 'aZ09') !== '' || GETPOST('dol_openinpopup', 'aZ09')) {
+			return 0;
+		}
+		dol_include_once('/dolidesk/lib/dolidesk_menu.lib.php');
+		if (!dolideskSimpleMenuOn() || (!$user->hasRight('societe', 'lire') && !$user->hasRight('societe', 'contact', 'lire'))) {
+			return 0;
+		}
+		header('Location: '.dol_buildpath('/dolidesk/contacts.php', 1).'?mainmenu=companies');
+		exit;
+	}
 }

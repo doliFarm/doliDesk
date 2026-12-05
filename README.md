@@ -16,6 +16,7 @@ Available now:
 
 - **Contacts in one list**: companies, organisations and people with one search box, filters by role (customer, prospect, supplier, tags), sales representative and town, the data still to complete and the possible duplicates, export CSV.
 
+- **Simple menu**: the left menu of the area Contacts starts with the simple pages; all the entries of Dolibarr stay in "Full view of Dolibarr". It can be turned off in the setup.
 - **Add contact**: a short guided page for a company (VAT number and data from VIES, possible duplicates, roles, contact person) or a person.
 - **Roles as tags**: a tree "Roles" in the tags of the third parties (Partner, Consultant, Public body; other modules add their own), usable on any third party.
 
