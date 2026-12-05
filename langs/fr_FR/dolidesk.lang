@@ -267,6 +267,6 @@ DoliDeskLastYear = Dernière année
 DoliDeskMovementReason = Motif et origine
 DoliDeskAtDate = À la date
 DoliDeskExpected = Prévu
-DoliDeskExpectedHelp = Stock d'aujourd'hui plus ce qui est attendu : commandes fournisseur à recevoir, commandes client à expédier et fabrications de Dolibarr (selon la configuration du module Stock), récoltes encore à faire des plans de production, traitements et opérations en brouillon. Survoler la valeur pour le détail.
+DoliDeskExpectedHelp = Stock d'aujourd'hui plus ce qui est attendu : commandes fournisseur à recevoir, commandes client à expédier et fabrications de Dolibarr (selon la configuration du module Stock), récoltes encore à faire et besoin restant des plans de production, traitements et opérations en brouillon. Survoler la valeur pour le détail.
 DoliDeskForecastDolibarr = Commandes et fabrications (Dolibarr)
 DoliDeskStockAtDateNote = Situation à la fin du %s, reconstruite en retirant du stock d'aujourd'hui les mouvements suivants. Compteurs, lignes à régulariser et corrections ne sont pas affichés.
