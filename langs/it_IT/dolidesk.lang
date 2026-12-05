@@ -100,7 +100,6 @@ DoliDeskIncludeClosed = Anche chiusi o inattivi
 
 # Add contact (phase 4)
 DoliDeskAddContact = Aggiungi contatto
-DoliDeskBackToContacts = Contatti
 DoliDeskStepIdentify = Identifica
 DoliDeskStepData = Verifica i dati
 DoliDeskStepReferent = Referente
@@ -249,3 +248,4 @@ DoliDeskHideCoreContactMenu = Nascondi i blocchi "Soggetto terzo" e "Persone/ind
 DoliDeskHideCoreContactMenuHelp = Nell'area Contatti i due blocchi di Dolibarr non compaiono: i loro titoli riportavano alla home dell'area e le loro voci (nuovo, elenco, clienti, potenziali, fornitori, persone) sono nell'Elenco contatti. Le altre voci di Dolibarr restano.
 DoliDeskMenuPeople = Persone
 DoliDeskMenuCompanies = Aziende ed enti
+DoliDeskAddContactIntro = Un'azienda o un ente, oppure una persona. Mentre scrivi si controlla che non esista già.

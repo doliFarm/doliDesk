@@ -100,7 +100,6 @@ DoliDeskIncludeClosed = Also closed or inactive
 
 # Add contact (phase 4)
 DoliDeskAddContact = Add contact
-DoliDeskBackToContacts = Contacts
 DoliDeskStepIdentify = Identify
 DoliDeskStepData = Check the data
 DoliDeskStepReferent = Contact person
@@ -249,3 +248,4 @@ DoliDeskHideCoreContactMenu = Hide the blocks "Third party" and "Contacts/addres
 DoliDeskHideCoreContactMenuHelp = In the area Contacts the two blocks of Dolibarr are not shown: their titles opened again the home of the area and their entries (new, list, customers, prospects, suppliers, people) are in the List of contacts. The other entries of Dolibarr stay.
 DoliDeskMenuPeople = People
 DoliDeskMenuCompanies = Companies and bodies
+DoliDeskAddContactIntro = A company or a body, or a person. While you type, the list is checked for one that already exists.

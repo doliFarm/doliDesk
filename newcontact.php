@@ -274,18 +274,24 @@ $title = $langs->trans('DoliDeskAddContact');
 
 llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js?v='.filemtime(__DIR__.'/js/dolidesk.js')), array('/dolidesk/css/dolidesk.css?v='.filemtime(__DIR__.'/css/dolidesk.css')), '', 'mod-dolidesk page-newcontact dolidesk-look');
 
-$linkback = '<a href="'.dol_buildpath('/dolidesk/contacts.php', 1).'">'.img_picto('', 'back', 'class="pictofixedwidth"').$langs->trans('DoliDeskBackToContacts').'</a>';
-print load_fiche_titre($title, $linkback, 'contact');
+// Header as in the card: "Back to list" on the right (the list with its last filters), title, subtitle
+$backurl = dol_buildpath('/dolidesk/contacts.php', 1).(!empty($_SESSION['dolidesk_contacts_query']) ? '?'.$_SESSION['dolidesk_contacts_query'] : '');
+print '<div class="dd-topbar"><a class="dd-back" href="'.dol_escape_htmltag($backurl).'">'.$langs->trans('BackToList').'</a></div>';
+print '<div class="dd-header"><div>';
+print '<h1>'.dol_escape_htmltag($title).'</h1>';
+print '<p>'.$langs->trans('DoliDeskAddContactIntro').'</p>';
+print '</div></div>';
 
-// Company/organisation or person, as tabs
-$head = array();
+// Company/organisation or person, as the chips "Type" of the list
+print '<div class="dd-chips dd-kind">';
+print '<span class="dd-chips-label">'.$langs->trans('Type').'</span>';
 if ($cancompany) {
-	$head[] = array($_SERVER['PHP_SELF'].'?kind=company', img_picto('', 'company', 'class="pictofixedwidth"').$langs->trans('DoliDeskCompany'), 'company');
+	print '<a class="dd-chip'.($kind == 'company' ? ' dd-on' : '').'" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?kind=company'.($backtopage !== '' ? '&backtopage='.urlencode($backtopage) : '')).'">'.img_picto('', 'company', 'class="pictofixedwidth"').$langs->trans('DoliDeskCompany').'</a>';
 }
 if ($canperson) {
-	$head[] = array($_SERVER['PHP_SELF'].'?kind=person', img_picto('', 'contact', 'class="pictofixedwidth"').$langs->trans('DoliDeskPerson'), 'person');
+	print '<a class="dd-chip'.($kind == 'person' ? ' dd-on' : '').'" href="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?kind=person'.($backtopage !== '' ? '&backtopage='.urlencode($backtopage) : '')).'">'.img_picto('', 'contact', 'class="pictofixedwidth"').$langs->trans('DoliDeskPerson').'</a>';
 }
-print dol_get_fiche_head($head, $kind, '', -1, '');
+print '</div>';
 
 print '<form method="POST" id="dolidesk-newcontact" action="'.$_SERVER['PHP_SELF'].'">';
 print '<input type="hidden" name="token" value="'.newToken().'">';
@@ -296,33 +302,36 @@ print '<input type="hidden" name="dupconfirm" id="dupconfirm" value="'.((int) $d
 print '<input type="hidden" name="backtopage" value="'.dol_escape_htmltag($backtopage).'">';
 
 // Existing records found when saving
-$dupbox = '<div id="dolidesk-dups" class="warning'.(empty($duplicates) ? ' hidden' : '').'">';
+$dupbox = '<div id="dolidesk-dups" class="dd-alert'.(empty($duplicates) ? ' hidden' : '').'">';
 foreach ($duplicates as $dup) {
 	$dupbox .= '<div>'.img_warning().' '.dol_escape_htmltag($dup['reason']).': <a href="'.dol_escape_htmltag($dup['url']).'">'.dol_escape_htmltag($dup['name']).'</a>'.($dup['town'] !== '' ? ' ('.dol_escape_htmltag($dup['town']).')' : '').'</div>';
 }
-$dupbox .= '<div class="margintoponly"><a class="butActionSmall" href="#" id="dolidesk-dupconfirm">'.$langs->trans('DoliDeskCreateAnyway').'</a></div>';
+$dupbox .= '<div class="margintoponly"><a class="dd-button dd-button-light dd-button-small" href="#" id="dolidesk-dupconfirm">'.$langs->trans('DoliDeskCreateAnyway').'</a></div>';
 $dupbox .= '</div>';
 
 if ($kind == 'company') {
 	// 1. Identify
-	print load_fiche_titre('1. '.$langs->trans('DoliDeskStepIdentify'), '', '');
-	print '<table class="border centpercent tableforfieldcreate">';
+	print '<div class="dd-card dd-section">';
+	print '<div class="dd-section-head"><h2>1. '.$langs->trans('DoliDeskStepIdentify').'</h2></div>';
+	print '<table class="dd-fields dd-fields-edit">';
 	print '<tr><td class="titlefieldcreate">'.$langs->trans('Country').'</td><td>'.$form->select_country($countryid, 'country_id', '', 0, 'minwidth300').'</td></tr>';
 	print '<tr><td class="titlefieldcreate"><label for="vat">'.$langs->trans('VATIntra').'</label></td><td>';
 	print '<input type="text" class="minwidth200" name="vat" id="vat" value="'.dol_escape_htmltag($v['vat']).'"> ';
-	print '<button type="button" class="button smallpaddingimp" id="dolidesk-vies">'.img_picto('', 'search', 'class="pictofixedwidth"').$langs->trans('DoliDeskViesFill').'</button> ';
+	print '<button type="button" class="dd-button dd-button-light dd-button-small" id="dolidesk-vies">'.img_picto('', 'search', 'class="pictofixedwidth"').$langs->trans('DoliDeskViesFill').'</button> ';
 	print '<span id="dolidesk-vies-msg" class="opacitymedium"></span>';
-	print '<div class="opacitymedium small">'.$langs->trans('DoliDeskNoVatHelp').'</div>';
+	print '<div class="dd-note">'.$langs->trans('DoliDeskNoVatHelp').'</div>';
 	print '</td></tr>';
 	if ($countrycode == 'IT') {
 		print dolideskFormRow($langs->trans('ProfId4IT'), 'cf', $v['cf'], ' maxlength="16"');
 	}
 	print '</table>';
 	print $dupbox;
+	print '</div>';
 
 	// 2. Data
-	print load_fiche_titre('2. '.$langs->trans('DoliDeskStepData'), '<span id="dolidesk-source" class="opacitymedium'.($viesok ? '' : ' hidden').'">'.$langs->trans('DoliDeskSourceVies', dol_print_date(dol_now(), 'day')).'</span>', '');
-	print '<table class="border centpercent tableforfieldcreate">';
+	print '<div class="dd-card dd-section">';
+	print '<div class="dd-section-head"><h2>2. '.$langs->trans('DoliDeskStepData').'</h2><span id="dolidesk-source" class="dd-sub'.($viesok ? '' : ' hidden').'">'.$langs->trans('DoliDeskSourceVies', dol_print_date(dol_now(), 'day')).'</span></div>';
+	print '<table class="dd-fields dd-fields-edit">';
 	print dolideskFormRow($langs->trans('ThirdPartyName'), 'name', $v['name'], '', true);
 	print '<tr><td class="titlefieldcreate"><label for="address">'.$langs->trans('Address').'</label></td><td><textarea name="address" id="address" class="quatrevingtpercent" rows="2">'.dol_escape_htmltag($v['address']).'</textarea></td></tr>';
 	print '<tr><td class="titlefieldcreate"><label for="zip">'.$langs->trans('Zip').' / '.$langs->trans('Town').'</label></td><td>';
@@ -336,34 +345,41 @@ if ($kind == 'company') {
 		print dolideskFormRow($langs->trans('DoliDeskSdi'), 'sdi', $v['sdi'], ' maxlength="7"', false, 'maxwidth100');
 	}
 	print '</table>';
-	print '<div class="opacitymedium small">'.$langs->trans('DoliDeskViesFilledHelp').'</div>';
+	print '<div class="dd-note">'.$langs->trans('DoliDeskViesFilledHelp').'</div>';
+	print '</div>';
 
-	// 3. Roles
-	print load_fiche_titre('3. '.$langs->trans('DoliDeskRoles'), '', '');
-	print '<div class="dolidesk-roles">';
+	// 3. Roles, as chips to switch on
+	print '<div class="dd-card dd-section">';
+	print '<div class="dd-section-head"><h2>3. '.$langs->trans('DoliDeskRoles').'</h2></div>';
+	print '<div class="dd-chips">';
 	foreach (array('customer' => 'Customer', 'prospect' => 'Prospect', 'supplier' => 'Supplier') as $code => $label) {
-		print '<label class="marginrightonly nowraponall"><input type="checkbox" name="flags[]" value="'.$code.'"'.(in_array($code, $flags, true) ? ' checked' : '').'> '.$langs->trans($label).'</label> ';
+		print '<label class="dd-chip dd-check"><input type="checkbox" name="flags[]" value="'.$code.'"'.(in_array($code, $flags, true) ? ' checked' : '').'>'.$langs->trans($label).'</label>';
 	}
 	foreach ($roles as $catid => $label) {
-		print '<label class="marginrightonly nowraponall"><input type="checkbox" name="roles[]" value="'.((int) $catid).'"'.(in_array($catid, $roleids, true) ? ' checked' : '').'> '.dol_escape_htmltag($label).'</label> ';
+		print '<label class="dd-chip dd-check"><input type="checkbox" name="roles[]" value="'.((int) $catid).'"'.(in_array($catid, $roleids, true) ? ' checked' : '').'>'.dol_escape_htmltag($label).'</label>';
 	}
-	print '<div class="opacitymedium small">'.$langs->trans('DoliDeskRolesHelp').'</div>';
+	print '</div>';
+	print '<div class="dd-note">'.$langs->trans('DoliDeskRolesHelp').'</div>';
 	print '</div>';
 
 	// 4. Contact person (optional)
 	if ($canperson) {
-		print load_fiche_titre('4. '.$langs->trans('DoliDeskStepReferent').' <span class="opacitymedium">('.$langs->trans('DoliDeskOptional').')</span>', '', '');
-		print '<table class="border centpercent tableforfieldcreate">';
+		print '<div class="dd-card dd-section">';
+		print '<div class="dd-section-head"><h2>4. '.$langs->trans('DoliDeskStepReferent').' <span class="dd-sub">('.$langs->trans('DoliDeskOptional').')</span></h2></div>';
+		print '<table class="dd-fields dd-fields-edit">';
 		print dolideskFormRow($langs->trans('Firstname'), 'ref_firstname', $v['ref_firstname']);
 		print dolideskFormRow($langs->trans('Lastname'), 'ref_lastname', $v['ref_lastname']);
 		print dolideskFormRow($langs->trans('PostOrFunction'), 'ref_job', $v['ref_job'], ' placeholder="'.dol_escape_htmltag($langs->trans('DoliDeskJobPlaceholder')).'"');
 		print dolideskFormRow($langs->trans('Email'), 'ref_email', $v['ref_email']);
 		print dolideskFormRow($langs->trans('Phone'), 'ref_phone', $v['ref_phone']);
 		print '</table>';
-		print '<div id="dolidesk-refdups" class="warning hidden"></div>';
+		print '<div id="dolidesk-refdups" class="dd-alert hidden"></div>';
+		print '</div>';
 	}
 } else {
-	print '<table class="border centpercent tableforfieldcreate">';
+	print '<div class="dd-card dd-section">';
+	print '<div class="dd-section-head"><h2>'.$langs->trans('DoliDeskPerson').'</h2></div>';
+	print '<table class="dd-fields dd-fields-edit">';
 	print dolideskFormRow($langs->trans('Firstname'), 'firstname', $v['firstname']);
 	print dolideskFormRow($langs->trans('Lastname'), 'lastname', $v['lastname'], '', true);
 	print '<tr><td class="titlefieldcreate">'.$langs->trans('Company').'</td><td>'.$form->select_company($socid, 'socid', '', 1, 0, 0, array(), 0, 'minwidth300').'</td></tr>';
@@ -372,20 +388,24 @@ if ($kind == 'company') {
 	print dolideskFormRow($langs->trans('Phone'), 'phone', $v['phone']);
 	print '</table>';
 	print $dupbox;
+	print '</div>';
 	if ($contactcategories) {
-		print load_fiche_titre($langs->trans('DoliDeskRoles'), '', '');
+		print '<div class="dd-card dd-section">';
+		print '<div class="dd-section-head"><h2>'.$langs->trans('DoliDeskRoles').'</h2></div>';
+		print '<div class="dd-chips">';
 		foreach ($contactcategories as $catid => $label) {
-			print '<label class="marginrightonly nowraponall"><input type="checkbox" name="roles[]" value="'.((int) $catid).'"'.(in_array($catid, $roleids, true) ? ' checked' : '').'> '.dol_escape_htmltag($label).'</label> ';
+			print '<label class="dd-chip dd-check"><input type="checkbox" name="roles[]" value="'.((int) $catid).'"'.(in_array($catid, $roleids, true) ? ' checked' : '').'>'.dol_escape_htmltag($label).'</label>';
 		}
+		print '</div>';
+		print '</div>';
 	}
 }
 
-print '<div class="center margintoponly">';
-print '<input type="submit" class="button button-save" name="save" value="'.dol_escape_htmltag($langs->trans('Save')).'"> ';
-print '<input type="submit" class="button" name="saveopen" value="'.dol_escape_htmltag($langs->trans('DoliDeskSaveAndOpen')).'"> ';
-print '<input type="submit" class="button button-cancel" name="cancel" value="'.dol_escape_htmltag($langs->trans('Cancel')).'" formnovalidate>';
+print '<div class="dd-form-actions">';
+print '<input type="submit" class="dd-button" name="save" value="'.dol_escape_htmltag($langs->trans('Save')).'">';
+print '<input type="submit" class="dd-button dd-button-light" name="saveopen" value="'.dol_escape_htmltag($langs->trans('DoliDeskSaveAndOpen')).'">';
+print '<input type="submit" class="dd-button dd-button-light" name="cancel" value="'.dol_escape_htmltag($langs->trans('Cancel')).'" formnovalidate>';
 print '</div>';
-print dol_get_fiche_end();
 print '</form>';
 
 // Script: VIES, check of duplicates while typing, country change
@@ -406,7 +426,7 @@ jQuery(function($) {
 			box.append(row);
 		});
 		if (withconfirm) {
-			box.append($("<div class=\"margintoponly\">").append($("<a class=\"butActionSmall\" href=\"#\">").text('.json_encode($langs->trans('DoliDeskCreateAnyway')).').on("click", function(e) { e.preventDefault(); $("#dupconfirm").val(1); box.addClass("hidden"); })));
+			box.append($("<div class=\"margintoponly\">").append($("<a class=\"dd-button dd-button-light dd-button-small\" href=\"#\">").text('.json_encode($langs->trans('DoliDeskCreateAnyway')).').on("click", function(e) { e.preventDefault(); $("#dupconfirm").val(1); box.addClass("hidden"); })));
 			if (exact || kind == "person") { $("#dupconfirm").val(0); }
 		}
 		box.removeClass("hidden");
@@ -445,7 +465,7 @@ jQuery(function($) {
 			var map = {name: r.name, address: r.address, zip: r.zip, town: r.town};
 			$.each(map, function(id, val) {
 				var el = $("#" + id);
-				if (val && !el.val()) { el.val(val).css("background-color", "var(--colorbackgreen, #e6f4ea)"); }
+				if (val && !el.val()) { el.val(val).addClass("dd-filled"); }
 			});
 			if (r.state_id && !$("#state_id").val()) { $("#state_id").val(r.state_id).trigger("change"); }
 			checkDups();
