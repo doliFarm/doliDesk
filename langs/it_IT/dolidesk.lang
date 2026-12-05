@@ -249,3 +249,7 @@ DoliDeskHideCoreContactMenuHelp = Nell'area Contatti i due blocchi di Dolibarr n
 DoliDeskMenuPeople = Persone
 DoliDeskMenuCompanies = Aziende ed enti
 DoliDeskAddContactIntro = Un'azienda o un ente, oppure una persona. Mentre scrivi si controlla che non esista già.
+DoliDeskBadZipIt = Il CAP ha 5 cifre
+DoliDeskBadZip = CAP non valido
+DoliDeskBadEmail = Email non valida (es. nome@dominio.it)
+DoliDeskBadPhone = Telefono non valido: solo cifre e spazi, con + iniziale per il prefisso estero

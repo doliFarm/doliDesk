@@ -6,7 +6,8 @@
  * (at your option) any later version.
  *
  * Pages of doliDesk with the class "dolidesk-look": the chips of the filters set their hidden field and send the form;
- * "+ ..." shows the other filters; the search refreshes the results while typing (pause of 300 ms), keeping the focus.
+ * "+ ..." shows the other filters; the search refreshes the results while typing (pause of 300 ms), keeping the focus;
+ * the fields with "data-dd-format" (zip, email, phone) are checked while typing, the same rules of dolideskCheckFormats().
  */
 jQuery(function ($) {
 	if (!$('body').hasClass('dolidesk-look')) {
@@ -51,6 +52,56 @@ jQuery(function ($) {
 				}
 			});
 		}, 300);
+	});
+	// Formats: zip (5 digits in Italy), email, phone; the message under the field, the form not sent with a wrong value
+	function ddFormatOk(input) {
+		var v = $.trim(input.val());
+		if (v === '') {
+			return true;
+		}
+		switch (input.data('dd-format')) {
+			case 'zip':
+				return (input.data('dd-country') === 'IT' ? /^\d{5}$/ : /^[A-Za-z0-9][A-Za-z0-9 \-]{1,9}$/).test(v);
+			case 'email':
+				return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+			case 'phone':
+				var digits = v.replace(/\D/g, '').length;
+				return /^\+?[0-9 ().\/-]+$/.test(v) && digits >= 6 && digits <= 15;
+		}
+		return true;
+	}
+	function ddFormatShow(input) {
+		var ok = ddFormatOk(input);
+		var cell = input.closest('td');
+		input.toggleClass('dd-invalid', !ok);
+		cell.find('.dd-field-error[data-for="' + input.attr('name') + '"]').remove();
+		if (!ok) {
+			cell.append($('<div class="dd-field-error">').attr('data-for', input.attr('name')).text(input.data('dd-msg')));
+		}
+		return ok;
+	}
+	$(document).on('blur', 'input[data-dd-format]', function () {
+		$(this).data('dd-checked', 1);
+		ddFormatShow($(this));
+	});
+	$(document).on('input', 'input[data-dd-format]', function () {
+		if ($(this).data('dd-checked')) {
+			ddFormatShow($(this));
+		}
+	});
+	$(document).on('submit', 'form', function (e) {
+		var first = null;
+		$(this).find('input[data-dd-format]').each(function () {
+			$(this).data('dd-checked', 1);
+			if (!ddFormatShow($(this)) && first === null) {
+				first = $(this);
+			}
+		});
+		var submitter = e.originalEvent && e.originalEvent.submitter;
+		if (first !== null && !(submitter && submitter.name === 'cancel')) {
+			e.preventDefault();
+			first.trigger('focus');
+		}
 	});
 	$(document).on('click', 'button.dd-more', function (e) {
 		e.preventDefault();

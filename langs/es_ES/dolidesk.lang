@@ -249,3 +249,7 @@ DoliDeskHideCoreContactMenuHelp = En el área Contactos los dos bloques de Dolib
 DoliDeskMenuPeople = Personas
 DoliDeskMenuCompanies = Empresas y entidades
 DoliDeskAddContactIntro = Una empresa o una entidad, o una persona. Mientras escribes se comprueba que no exista ya.
+DoliDeskBadZipIt = El código postal italiano tiene 5 cifras
+DoliDeskBadZip = Código postal no válido
+DoliDeskBadEmail = Email no válido (ej. nombre@dominio.es)
+DoliDeskBadPhone = Teléfono no válido: solo cifras y espacios, con + al inicio para el prefijo

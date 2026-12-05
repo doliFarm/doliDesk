@@ -497,3 +497,57 @@ function dolideskContactKeys($db, $sql, $max = 5000)
 	}
 	return $out;
 }
+
+/**
+ * Attributes of an input checked while typing (js/dolidesk.js): kind of value, message and mobile keyboard
+ *
+ * @param	string	$format			zip, email or phone
+ * @param	string	$countrycode	Country of the address (zip)
+ * @return	string					Attributes, with a leading space
+ */
+function dolideskFormatAttr($format, $countrycode = '')
+{
+	global $langs;
+
+	$msg = array('zip' => ($countrycode == 'IT' ? 'DoliDeskBadZipIt' : 'DoliDeskBadZip'), 'email' => 'DoliDeskBadEmail', 'phone' => 'DoliDeskBadPhone');
+	$mode = array('zip' => ($countrycode == 'IT' ? 'numeric' : 'text'), 'email' => 'email', 'phone' => 'tel');
+	return ' data-dd-format="'.$format.'" data-dd-country="'.dol_escape_htmltag($countrycode).'" data-dd-msg="'.dol_escape_htmltag($langs->transnoentities($msg[$format])).'" inputmode="'.$mode[$format].'"';
+}
+
+/**
+ * Check of the formats of the values typed: zip code (5 digits in Italy), email, phone (digits, spaces, "+" at the start)
+ *
+ * @param	array<int,array{0:string,1:string,2:string}>	$fields			Format (zip, email, phone), label, value
+ * @param	string											$countrycode	Country of the address (zip)
+ * @return	string[]														Error messages, empty if all is right
+ */
+function dolideskCheckFormats($fields, $countrycode = '')
+{
+	global $langs;
+
+	$errors = array();
+	foreach ($fields as $field) {
+		list($format, $label, $value) = $field;
+		$value = trim($value);
+		if ($value === '') {
+			continue;
+		}
+		$ok = true;
+		$msg = '';
+		if ($format == 'zip') {
+			$ok = (bool) preg_match($countrycode == 'IT' ? '/^\d{5}$/' : '/^[A-Za-z0-9][A-Za-z0-9 \-]{1,9}$/', $value);
+			$msg = ($countrycode == 'IT' ? 'DoliDeskBadZipIt' : 'DoliDeskBadZip');
+		} elseif ($format == 'email') {
+			$ok = (bool) isValidEmail($value);
+			$msg = 'DoliDeskBadEmail';
+		} elseif ($format == 'phone') {
+			$digits = strlen((string) preg_replace('/\D/', '', $value));
+			$ok = (preg_match('/^\+?[0-9 ().\/-]+$/', $value) && $digits >= 6 && $digits <= 15);
+			$msg = 'DoliDeskBadPhone';
+		}
+		if (!$ok) {
+			$errors[] = $label.': '.$langs->trans($msg).' ('.dol_escape_htmltag($value).')';
+		}
+	}
+	return $errors;
+}

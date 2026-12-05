@@ -139,6 +139,18 @@ if ($action == 'add') {
 			setEventMessages($langs->trans('ErrorFieldRequired', $langs->transnoentities('ThirdPartyName')), null, 'errors');
 			$error++;
 		}
+		$formaterrors = dolideskCheckFormats(array(
+			array('zip', $langs->transnoentities('Zip'), $v['zip']),
+			array('email', $langs->transnoentities('Email'), $v['email']),
+			array('phone', $langs->transnoentities('Phone'), $v['phone']),
+			array('email', $langs->transnoentities('DoliDeskPec'), $v['pec']),
+			array('email', $langs->transnoentities('DoliDeskStepReferent').' - '.$langs->transnoentities('Email'), $v['ref_email']),
+			array('phone', $langs->transnoentities('DoliDeskStepReferent').' - '.$langs->transnoentities('Phone'), $v['ref_phone']),
+		), $countrycode);
+		if ($formaterrors) {
+			setEventMessages('', $formaterrors, 'errors');
+			$error++;
+		}
 		// Same VAT number or tax code: stop unless the user confirmed "Create anyway"
 		if (!$error && !$dupconfirm) {
 			foreach (dolideskFindDuplicates($db, $user, 'company', array('vat' => $v['vat'], 'cf' => $v['cf'], 'name' => $v['name'])) as $dup) {
@@ -219,6 +231,14 @@ if ($action == 'add') {
 	} else {
 		if ($v['lastname'] === '') {
 			setEventMessages($langs->trans('ErrorFieldRequired', $langs->transnoentities('Lastname')), null, 'errors');
+			$error++;
+		}
+		$formaterrors = dolideskCheckFormats(array(
+			array('email', $langs->transnoentities('Email'), $v['email']),
+			array('phone', $langs->transnoentities('Phone'), $v['phone']),
+		));
+		if ($formaterrors) {
+			setEventMessages('', $formaterrors, 'errors');
 			$error++;
 		}
 		if (!$error && !$dupconfirm) {
@@ -335,13 +355,13 @@ if ($kind == 'company') {
 	print dolideskFormRow($langs->trans('ThirdPartyName'), 'name', $v['name'], '', true);
 	print '<tr><td class="titlefieldcreate"><label for="address">'.$langs->trans('Address').'</label></td><td><textarea name="address" id="address" class="quatrevingtpercent" rows="2">'.dol_escape_htmltag($v['address']).'</textarea></td></tr>';
 	print '<tr><td class="titlefieldcreate"><label for="zip">'.$langs->trans('Zip').' / '.$langs->trans('Town').'</label></td><td>';
-	print '<input type="text" class="maxwidth100" name="zip" id="zip" value="'.dol_escape_htmltag($v['zip']).'"> ';
+	print '<input type="text" class="dd-zip" name="zip" id="zip" value="'.dol_escape_htmltag($v['zip']).'"'.dolideskFormatAttr('zip', $countrycode).'><span class="dd-sep">/</span>';
 	print '<input type="text" class="minwidth200" name="town" id="town" value="'.dol_escape_htmltag($v['town']).'"></td></tr>';
 	print '<tr><td class="titlefieldcreate">'.$langs->trans('State').'</td><td>'.$formcompany->select_state($stateid, $countryid, 'state_id').'</td></tr>';
-	print dolideskFormRow($langs->trans('Email'), 'email', $v['email']);
-	print dolideskFormRow($langs->trans('Phone'), 'phone', $v['phone']);
+	print dolideskFormRow($langs->trans('Email'), 'email', $v['email'], dolideskFormatAttr('email'));
+	print dolideskFormRow($langs->trans('Phone'), 'phone', $v['phone'], dolideskFormatAttr('phone'));
 	if ($haspec && $countrycode == 'IT') {
-		print dolideskFormRow($langs->trans('DoliDeskPec'), 'pec', $v['pec']);
+		print dolideskFormRow($langs->trans('DoliDeskPec'), 'pec', $v['pec'], dolideskFormatAttr('email'));
 		print dolideskFormRow($langs->trans('DoliDeskSdi'), 'sdi', $v['sdi'], ' maxlength="7"', false, 'maxwidth100');
 	}
 	print '</table>';
@@ -370,8 +390,8 @@ if ($kind == 'company') {
 		print dolideskFormRow($langs->trans('Firstname'), 'ref_firstname', $v['ref_firstname']);
 		print dolideskFormRow($langs->trans('Lastname'), 'ref_lastname', $v['ref_lastname']);
 		print dolideskFormRow($langs->trans('PostOrFunction'), 'ref_job', $v['ref_job'], ' placeholder="'.dol_escape_htmltag($langs->trans('DoliDeskJobPlaceholder')).'"');
-		print dolideskFormRow($langs->trans('Email'), 'ref_email', $v['ref_email']);
-		print dolideskFormRow($langs->trans('Phone'), 'ref_phone', $v['ref_phone']);
+		print dolideskFormRow($langs->trans('Email'), 'ref_email', $v['ref_email'], dolideskFormatAttr('email'));
+		print dolideskFormRow($langs->trans('Phone'), 'ref_phone', $v['ref_phone'], dolideskFormatAttr('phone'));
 		print '</table>';
 		print '<div id="dolidesk-refdups" class="dd-alert hidden"></div>';
 		print '</div>';
@@ -384,8 +404,8 @@ if ($kind == 'company') {
 	print dolideskFormRow($langs->trans('Lastname'), 'lastname', $v['lastname'], '', true);
 	print '<tr><td class="titlefieldcreate">'.$langs->trans('Company').'</td><td>'.$form->select_company($socid, 'socid', '', 1, 0, 0, array(), 0, 'minwidth300').'</td></tr>';
 	print dolideskFormRow($langs->trans('PostOrFunction'), 'job', $v['job'], ' placeholder="'.dol_escape_htmltag($langs->trans('DoliDeskJobPlaceholder')).'"');
-	print dolideskFormRow($langs->trans('Email'), 'email', $v['email']);
-	print dolideskFormRow($langs->trans('Phone'), 'phone', $v['phone']);
+	print dolideskFormRow($langs->trans('Email'), 'email', $v['email'], dolideskFormatAttr('email'));
+	print dolideskFormRow($langs->trans('Phone'), 'phone', $v['phone'], dolideskFormatAttr('phone'));
 	print '</table>';
 	print $dupbox;
 	print '</div>';

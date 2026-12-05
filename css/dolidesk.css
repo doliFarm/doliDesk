@@ -146,3 +146,9 @@ details.dd-advanced > summary { cursor: pointer; padding: 10px 0 6px; font-size:
 .dd-alert { margin: 10px 0 4px; padding: 10px 14px; border-radius: 8px; background: #fbf3e8; border: 1px solid #ecd6b6; color: var(--dd-warn); font-size: 14px; }
 .dd-alert.hidden { display: none; }
 input.dd-filled { background: var(--dd-green-light) !important; }
+
+/* Zip and town on one line, check of the formats */
+table.dd-fields-edit input.dd-zip { width: 90px; }
+.dd-sep { margin: 0 8px; color: var(--dd-muted); }
+table.dd-fields-edit input.dd-invalid { border-color: #c0392b; background: #fdf1ef; }
+.dd-field-error { margin-top: 4px; font-size: 12px; color: #b03a2e; }

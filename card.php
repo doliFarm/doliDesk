@@ -215,8 +215,14 @@ if ($action == 'update' && $canedit && !GETPOST('cancel', 'alpha')) {
 			$soc->array_options['options_dolidesk_pec'] = trim(GETPOST('pec', 'alphanohtml'));
 			$soc->array_options['options_dolidesk_sdi'] = dolideskSdiNormalize(GETPOST('sdi', 'alphanohtml'));
 		}
-		if ($soc->email !== '' && !isValidEmail($soc->email)) {
-			setEventMessages($langs->trans('ErrorBadEMail', $soc->email), null, 'errors');
+		$formaterrors = dolideskCheckFormats(array(
+			array('zip', $langs->transnoentities('Zip'), (string) $soc->zip),
+			array('email', $langs->transnoentities('Email'), (string) $soc->email),
+			array('phone', $langs->transnoentities('Phone'), (string) $soc->phone),
+			array('email', $langs->transnoentities('DoliDeskPec'), (string) ($soc->array_options['options_dolidesk_pec'] ?? '')),
+		), (string) $soc->country_code);
+		if ($formaterrors) {
+			setEventMessages('', $formaterrors, 'errors');
 			$error++;
 		}
 		if (!$error && $soc->update($soc->id, $user) < 0) {
@@ -228,8 +234,13 @@ if ($action == 'update' && $canedit && !GETPOST('cancel', 'alpha')) {
 		$contact->email = trim(GETPOST('email', 'alphanohtml'));
 		$contact->phone_pro = GETPOST('phone_pro', 'alphanohtml');
 		$contact->phone_mobile = GETPOST('phone_mobile', 'alphanohtml');
-		if ($contact->email !== '' && !isValidEmail($contact->email)) {
-			setEventMessages($langs->trans('ErrorBadEMail', $contact->email), null, 'errors');
+		$formaterrors = dolideskCheckFormats(array(
+			array('email', $langs->transnoentities('Email'), (string) $contact->email),
+			array('phone', $langs->transnoentities('PhonePro'), (string) $contact->phone_pro),
+			array('phone', $langs->transnoentities('PhoneMobile'), (string) $contact->phone_mobile),
+		));
+		if ($formaterrors) {
+			setEventMessages('', $formaterrors, 'errors');
 			$error++;
 		}
 		if (!$error && $contact->update($contact->id, $user) < 0) {
@@ -447,21 +458,21 @@ if ($action == 'edit' && $canedit) {
 	if ($kind == 'c') {
 		print '<tr><td class="titlefieldcreate"><label for="address">'.$langs->trans('Address').'</label></td><td><textarea name="address" id="address" class="quatrevingtpercent" rows="2">'.dol_escape_htmltag((string) $soc->address).'</textarea></td></tr>';
 		print '<tr><td class="titlefieldcreate"><label for="zip">'.$langs->trans('Zip').' / '.$langs->trans('Town').'</label></td><td>';
-		print '<input type="text" class="maxwidth100" name="zip" id="zip" value="'.dol_escape_htmltag((string) $soc->zip).'"> ';
+		print '<input type="text" class="dd-zip" name="zip" id="zip" value="'.dol_escape_htmltag((string) $soc->zip).'"'.dolideskFormatAttr('zip', (string) $soc->country_code).'><span class="dd-sep">/</span>';
 		print '<input type="text" class="minwidth200" name="town" id="town" value="'.dol_escape_htmltag((string) $soc->town).'"></td></tr>';
 		print '<tr><td class="titlefieldcreate">'.$langs->trans('State').'</td><td>'.$formcompany->select_state((int) $soc->state_id, (int) $soc->country_id, 'state_id').'</td></tr>';
-		print dolideskFormRow($langs->trans('Email'), 'email', (string) $soc->email);
-		print dolideskFormRow($langs->trans('Phone'), 'phone', (string) $soc->phone);
+		print dolideskFormRow($langs->trans('Email'), 'email', (string) $soc->email, dolideskFormatAttr('email'));
+		print dolideskFormRow($langs->trans('Phone'), 'phone', (string) $soc->phone, dolideskFormatAttr('phone'));
 		print dolideskFormRow($langs->trans('Web'), 'url', (string) $soc->url);
 		if ($haspec && $isit) {
-			print dolideskFormRow($langs->trans('DoliDeskPec'), 'pec', (string) ($soc->array_options['options_dolidesk_pec'] ?? ''));
+			print dolideskFormRow($langs->trans('DoliDeskPec'), 'pec', (string) ($soc->array_options['options_dolidesk_pec'] ?? ''), dolideskFormatAttr('email'));
 			print dolideskFormRow($langs->trans('DoliDeskSdi'), 'sdi', (string) ($soc->array_options['options_dolidesk_sdi'] ?? ''), ' maxlength="7"', false, 'maxwidth100');
 		}
 	} else {
 		print dolideskFormRow($langs->trans('PostOrFunction'), 'poste', (string) $contact->poste);
-		print dolideskFormRow($langs->trans('Email'), 'email', (string) $contact->email);
-		print dolideskFormRow($langs->trans('PhonePro'), 'phone_pro', (string) $contact->phone_pro);
-		print dolideskFormRow($langs->trans('PhoneMobile'), 'phone_mobile', (string) $contact->phone_mobile);
+		print dolideskFormRow($langs->trans('Email'), 'email', (string) $contact->email, dolideskFormatAttr('email'));
+		print dolideskFormRow($langs->trans('PhonePro'), 'phone_pro', (string) $contact->phone_pro, dolideskFormatAttr('phone'));
+		print dolideskFormRow($langs->trans('PhoneMobile'), 'phone_mobile', (string) $contact->phone_mobile, dolideskFormatAttr('phone'));
 	}
 	print '</table>';
 	print '<div class="dd-form-actions">';
