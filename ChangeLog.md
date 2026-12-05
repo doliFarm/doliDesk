@@ -1,6 +1,6 @@
 # CHANGELOG DOLIDESK FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## 0.1.0 (in development)
+## 0.1.0 (2026-12-05)
 
 - Simple names, Italian: top menu MRP becomes "Lavorazioni" and the manufacturing orders "Ordini di lavorazione" (menus, lists, cards, messages; 24 texts). Requires the reactivation of doliDesk.
 - Top menu "Logistics" (simple names): stays "Logistics" also with the Services module enabled, without " | Services" (hook on the header of every page, context main). Left menu of Logistics: "Orders to ship" and "Shipments" after a separator. Requires the reactivation of doliDesk (new hook context).
