@@ -14,7 +14,7 @@ Modulo esterno Dolibarr con **pagine semplici sopra gli oggetti standard** (terz
 ## Pubblicazione su DoliStore
 
 - Licenza **GPL v3 o successiva** (`COPYING`). Intestazioni: i file derivati dal modello di ModuleBuilder mantengono i copyright degli autori di Dolibarr e aggiungono `Copyright (C) 2026 Luigi Grillo - doliFarm.com <info@dolifarm.com>`; i file nuovi hanno solo questa riga, sempre con testo GPL v3+.
-- **ID provvisorio 500040** (fascia comune, non pubblicabile): va sostituito con l'ID riservato sulla pagina wiki "List of modules id" prima della prima installazione sulla VPS o su DoliStore.
+- **ID 500004**, nella numerazione della suite doliFarm (500001 doliFarm, 500002 doliAgroPass, 500003 doliTrace, 500030 doliField), famiglia "doliFARM" come gli altri moduli della suite (deciso il 05/12/2026). È nella fascia per uso interno: va bene per la VPS, ma per DoliStore serve un ID riservato sulla pagina wiki "List of modules id".
 - `langs/en_US` **completa** (obbligatoria); anche it_IT, fr_FR, es_ES. Chiavi in inglese con prefisso `DoliDesk`; nei valori niente `%` isolato.
 - Nessuna chiamata esterna tranne VIES, solo su richiesta dell'utente. Niente statistiche, niente "phone home". Scritture solo in `DOL_DATA_ROOT`.
 - README.md e ChangeLog.md in inglese; README-it.md in italiano.

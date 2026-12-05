@@ -40,4 +40,4 @@
 - Hook `dolideskContactRoles` (context `dolideskcontactlist`): other modules add roles to the list (e.g. "Managed farm" of doliFarm).
 - Hooks of the card of the third parties checked on the list of contexts of the page.
 - Licence GPL v3 or later.
-- Provisional module id 500040, to replace with the reserved id before the publication on DoliStore.
+- Module id 500004 in the numbering of the doliFarm suite, family doliFARM (an id reserved on the wiki is needed before the publication on DoliStore).

@@ -46,15 +46,16 @@ class modDoliDesk extends DolibarrModules
 		$this->db = $db;
 
 		// Id for module (must be unique).
-		// TODO Provisional id in the common range (> 500000, not for distribution): replace with the id reserved on
-		// https://wiki.dolibarr.org/index.php/List_of_modules_id before the publication on DoliStore
-		$this->numero = 500040;
+		// Id of the doliFarm suite (500001 doliFarm, 500002 doliAgroPass, 500003 doliTrace, 500004 doliDesk, 500030 doliField),
+		// range for internal use: to replace with an id reserved on https://wiki.dolibarr.org/index.php/List_of_modules_id
+		// before the publication on DoliStore
+		$this->numero = 500004;
 
 		// Key text used to identify module (for permissions, menus, etc...)
 		$this->rights_class = 'dolidesk';
 
 		// Family can be 'base' (core modules),'crm','financial','hr','projects','products','ecm','technic' (transverse modules),'interface' (link with external tools),'other','...'
-		$this->family = "crm";
+		$this->family = "doliFARM";
 
 		// Module position in the family on 2 digits ('01', '10', '20', ...)
 		$this->module_position = '90';
