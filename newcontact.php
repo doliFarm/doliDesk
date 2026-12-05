@@ -72,7 +72,7 @@ dol_include_once('/dolidesk/lib/dolidesk_vies.lib.php');
  * @var User $user
  */
 
-$langs->loadLangs(array('companies', 'categories', 'dolidesk@dolidesk'));
+$langs->loadLangs(array('companies', 'categories', 'errors', 'dolidesk@dolidesk'));
 
 $cancompany = $user->hasRight('societe', 'creer');
 $canperson = $user->hasRight('societe', 'contact', 'creer');
@@ -101,6 +101,7 @@ $flags = GETPOST('flags', 'array:aZ09');
 $roleids = array_map('intval', GETPOST('roles', 'array:int'));
 $viesok = GETPOSTINT('vies_ok');
 $dupconfirm = GETPOSTINT('dupconfirm');
+$backtopage = GETPOST('backtopage', 'localurl');
 
 $extrafields = new ExtraFields($db);
 $extrafields->fetch_name_optionals_label('societe');
@@ -121,7 +122,7 @@ $duplicates = array();
  */
 
 if (GETPOST('cancel', 'alpha')) {
-	header('Location: '.dol_buildpath('/dolidesk/contacts.php', 1));
+	header('Location: '.($backtopage !== '' ? $backtopage : dol_buildpath('/dolidesk/contacts.php', 1)));
 	exit;
 }
 
@@ -206,7 +207,7 @@ if ($action == 'add') {
 			} else {
 				$db->commit();
 				setEventMessages($langs->trans('DoliDeskContactAdded', $soc->name), null, 'mesgs');
-				header('Location: '.($openfull ? DOL_URL_ROOT.'/societe/card.php?socid='.((int) $soc->id) : dol_buildpath('/dolidesk/contacts.php', 1)));
+				header('Location: '.($openfull ? DOL_URL_ROOT.'/societe/card.php?socid='.((int) $soc->id) : ($backtopage !== '' ? $backtopage : dol_buildpath('/dolidesk/contacts.php', 1))));
 				exit;
 			}
 		}
@@ -250,7 +251,7 @@ if ($action == 'add') {
 			} else {
 				$db->commit();
 				setEventMessages($langs->trans('DoliDeskContactAdded', trim($person->firstname.' '.$person->lastname)), null, 'mesgs');
-				header('Location: '.($openfull ? DOL_URL_ROOT.'/contact/card.php?id='.((int) $person->id) : dol_buildpath('/dolidesk/contacts.php', 1)));
+				header('Location: '.($openfull ? DOL_URL_ROOT.'/contact/card.php?id='.((int) $person->id) : ($backtopage !== '' ? $backtopage : dol_buildpath('/dolidesk/contacts.php', 1))));
 				exit;
 			}
 		}
@@ -287,6 +288,7 @@ print '<input type="hidden" name="action" value="add">';
 print '<input type="hidden" name="kind" value="'.dol_escape_htmltag($kind).'">';
 print '<input type="hidden" name="vies_ok" id="vies_ok" value="'.((int) $viesok).'">';
 print '<input type="hidden" name="dupconfirm" id="dupconfirm" value="'.((int) $dupconfirm).'">';
+print '<input type="hidden" name="backtopage" value="'.dol_escape_htmltag($backtopage).'">';
 
 // Existing records found when saving
 $dupbox = '<div id="dolidesk-dups" class="warning'.(empty($duplicates) ? ' hidden' : '').'">';

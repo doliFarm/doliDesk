@@ -97,7 +97,7 @@ DoliDeskAllRoles = All roles
 DoliDeskAllSales = All sales representatives
 DoliDeskAllData = All data
 DoliDeskIncludeClosed = Also closed or inactive
-DoliDeskContactsNote = The name opens the full card of Dolibarr. The roles are the flags customer, prospect and supplier and the tags/categories. "Possible duplicate": same VAT number, same tax code or same name; for people same email or same first and last name.
+DoliDeskContactsNote = The name opens the simple card; from there "Full card of Dolibarr" for the other data. The roles are the flags customer, prospect and supplier and the tags/categories. "Possible duplicate": same VAT number, same tax code or same name; for people same email or same first and last name.
 
 # Add contact (phase 4)
 DoliDeskAddContact = Add contact
@@ -138,3 +138,35 @@ DoliDeskMenuPeople = People and addresses
 DoliDeskMenuTagsRoles = Tags (roles)
 DoliDeskSimpleMenu = Simple menu of the contacts
 DoliDeskSimpleMenuHelp = Left menu of the area Contacts like the simple pages: list, add contact, to complete, possible duplicates; the entries of Dolibarr stay in "Full view of Dolibarr". The top menu Contacts opens the one list.
+
+# Simple card (phase 5)
+DoliDeskSimpleCard = Simple card of the contacts
+DoliDeskSimpleCardHelp = The name in the Contacts list opens a short card: roles, contact details, contact people, administrative data read only, commercial boxes and boxes of the other modules. The cards of Dolibarr show the button "Simple view".
+DoliDeskSimpleView = Simple view
+DoliDeskFullCard = Full card of Dolibarr
+DoliDeskAddRole = role
+DoliDeskBecomeCustomer = Become customer
+DoliDeskContactDetails = Contact details
+DoliDeskSeat = Address
+DoliDeskEditHelp = Only the contact details are changed here; the other data in the full card of Dolibarr.
+DoliDeskReferents = Contact people
+DoliDeskAddReferent = Add contact person
+DoliDeskNoReferent = No contact person
+DoliDeskAlsoIn = Also in
+DoliDeskAdvancedData = Advanced administrative data
+DoliDeskAdvancedHelp = These data are changed in the %s.
+DoliDeskCommercial = Commercial
+DoliDeskOpenProposals = Open proposals
+DoliDeskOpenOrders = Open orders
+DoliDeskInvoicesToCollect = Invoices to collect
+DoliDeskSupplierInvoicesToPay = Supplier invoices to pay
+DoliDeskLastEvents = Last events
+DoliDeskTaxCodeShort = Tax code
+DoliDeskViesDateNote = Data checked on VIES on %s.
+DoliDeskViesNever = Data not checked on VIES.
+DoliDeskViesRefresh = Update from VIES
+DoliDeskViesConfirm = VIES returns data different from the card. Update the card with the data of VIES?
+DoliDeskViesNoChange = The data of VIES are the same as the card. Save the date of the check?
+DoliDeskNow = Now
+DoliDeskViesUpdated = Data updated from VIES.
+DoliDeskViesSame = Date of the VIES check saved.

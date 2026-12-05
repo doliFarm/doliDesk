@@ -97,7 +97,7 @@ DoliDeskAllRoles = Todos los roles
 DoliDeskAllSales = Todos los comerciales
 DoliDeskAllData = Todos los datos
 DoliDeskIncludeClosed = También cerrados o inactivos
-DoliDeskContactsNote = El nombre abre la ficha completa de Dolibarr. Los roles son los indicadores cliente, cliente potencial y proveedor y las etiquetas/categorías. "Posible duplicado": mismo NIF-IVA, mismo código fiscal o mismo nombre; para las personas mismo email o mismos nombre y apellidos.
+DoliDeskContactsNote = El nombre abre la ficha sencilla; desde allí "Ficha completa de Dolibarr" para los demás datos. Los roles son los indicadores cliente, cliente potencial y proveedor y las etiquetas/categorías. "Posible duplicado": mismo NIF-IVA, mismo código fiscal o mismo nombre; para las personas mismo email o mismos nombre y apellidos.
 
 # Add contact (phase 4)
 DoliDeskAddContact = Añadir contacto
@@ -138,3 +138,35 @@ DoliDeskMenuPeople = Personas y direcciones
 DoliDeskMenuTagsRoles = Etiquetas (roles)
 DoliDeskSimpleMenu = Menú sencillo de los contactos
 DoliDeskSimpleMenuHelp = Menú izquierdo del área Contactos como las páginas sencillas: lista, añadir contacto, por completar, posibles duplicados; las entradas de Dolibarr quedan en "Vista completa de Dolibarr". El menú superior Contactos abre la lista única.
+
+# Simple card (phase 5)
+DoliDeskSimpleCard = Ficha sencilla de los contactos
+DoliDeskSimpleCardHelp = El nombre en la lista Contactos abre una ficha corta: roles, datos de contacto, personas de contacto, datos administrativos en lectura, recuadros comerciales y de los otros módulos. Las fichas de Dolibarr muestran el botón "Vista sencilla".
+DoliDeskSimpleView = Vista sencilla
+DoliDeskFullCard = Ficha completa de Dolibarr
+DoliDeskAddRole = rol
+DoliDeskBecomeCustomer = Pasar a cliente
+DoliDeskContactDetails = Datos de contacto
+DoliDeskSeat = Sede
+DoliDeskEditHelp = Aquí solo se modifican los datos de contacto; los demás datos en la ficha completa de Dolibarr.
+DoliDeskReferents = Personas de contacto
+DoliDeskAddReferent = Añadir persona de contacto
+DoliDeskNoReferent = Ninguna persona de contacto
+DoliDeskAlsoIn = También en
+DoliDeskAdvancedData = Datos administrativos avanzados
+DoliDeskAdvancedHelp = Estos datos se modifican en la %s.
+DoliDeskCommercial = Comercial
+DoliDeskOpenProposals = Presupuestos abiertos
+DoliDeskOpenOrders = Pedidos abiertos
+DoliDeskInvoicesToCollect = Facturas por cobrar
+DoliDeskSupplierInvoicesToPay = Facturas de proveedor por pagar
+DoliDeskLastEvents = Últimos eventos
+DoliDeskTaxCodeShort = Código fiscal
+DoliDeskViesDateNote = Datos verificados en VIES el %s.
+DoliDeskViesNever = Datos no verificados en VIES.
+DoliDeskViesRefresh = Actualizar desde VIES
+DoliDeskViesConfirm = VIES devuelve datos distintos de la ficha. ¿Actualizar la ficha con los datos de VIES?
+DoliDeskViesNoChange = Los datos de VIES coinciden con la ficha. ¿Guardar la fecha de la verificación?
+DoliDeskNow = Actual
+DoliDeskViesUpdated = Datos actualizados desde VIES.
+DoliDeskViesSame = Fecha de la verificación VIES guardada.

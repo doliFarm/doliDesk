@@ -109,6 +109,35 @@ class ActionsDoliDesk extends CommonHookActions
 	}
 
 	/**
+	 * Cards of a third party and of a contact of Dolibarr: button "Simple view" to the simple card of doliDesk
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'context'
+	 * @param	CommonObject		$object			Third party or contact
+	 * @param	?string				$action			Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0
+	 */
+	public function addMoreActionsButtons($parameters, &$object, &$action, $hookmanager)
+	{
+		$contexts = explode(':', (string) ($parameters['context'] ?? ''));
+		$kind = (in_array('thirdpartycard', $contexts, true) ? 'c' : (in_array('contactcard', $contexts, true) ? 'p' : ''));
+		if ($kind === '' || !is_object($object) || empty($object->id) || !in_array((string) $action, array('', 'view'), true)) {
+			return 0;
+		}
+		if (($kind == 'c' && !($object instanceof Societe)) || ($kind == 'p' && !($object instanceof Contact))) {
+			return 0;
+		}
+		dol_include_once('/dolidesk/lib/dolidesk_card.lib.php');
+		if (!dolideskSimpleCardOn()) {
+			return 0;
+		}
+		global $langs;
+		$langs->load('dolidesk@dolidesk');
+		print dolGetButtonAction('', $langs->trans('DoliDeskSimpleView'), 'default', dolideskCardUrl($kind, (int) $object->id), '', true);
+		return 0;
+	}
+
+	/**
 	 * Left menu of the area of the third parties: the simple pages first, the menu of Dolibarr in "Full view"
 	 *
 	 * @param	array<string,mixed>				$parameters		Hook metadatas, with 'mainmenu'

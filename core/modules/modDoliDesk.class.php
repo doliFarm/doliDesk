@@ -95,7 +95,8 @@ class modDoliDesk extends DolibarrModules
 			'css' => array(),
 			'js' => array(),
 			'hooks' => array(
-				'thirdpartycard',	// Card of a third party: fill from the VAT number (VIES), SDI code in capitals
+				'thirdpartycard',	// Card of a third party: fill from the VAT number (VIES), SDI code in capitals; button "Simple view"
+				'contactcard',		// Card of a contact: button "Simple view"
 				'leftblock',		// Left menu of the area of the third parties: simple pages first (menuLeftMenuItems)
 				'main',				// Top menu "Contacts": the one list of contacts instead of the area of Dolibarr (llxHeader)
 			),
@@ -133,6 +134,7 @@ class modDoliDesk extends DolibarrModules
 			1 => array('DOLIDESK_SIMPLE_NAMES', 'chaine', '1', 'Simple names of the areas: Contacts, People, Logistics', 0, 'current', 0),
 			2 => array('DOLIDESK_FIX_TRANSLATIONS', 'chaine', '1', 'Translations of stock, shipments and lots completed', 0, 'current', 0),
 			3 => array('DOLIDESK_SIMPLE_MENU', 'chaine', '1', 'Simple left menu of the area of the third parties', 0, 'current', 0),
+			4 => array('DOLIDESK_SIMPLE_CARD', 'chaine', '1', 'Simple card of the contacts', 0, 'current', 0),
 		);
 
 		if (!isModEnabled("dolidesk")) {

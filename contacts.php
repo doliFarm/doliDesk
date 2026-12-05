@@ -57,6 +57,7 @@ require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
 require_once DOL_DOCUMENT_ROOT.'/societe/class/societe.class.php';
 require_once DOL_DOCUMENT_ROOT.'/contact/class/contact.class.php';
 dol_include_once('/dolidesk/lib/dolidesk_contacts.lib.php');
+dol_include_once('/dolidesk/lib/dolidesk_card.lib.php');
 
 /**
  * @var Conf $conf
@@ -294,7 +295,7 @@ $contact = new Contact($db);
 foreach ($rows as $obj) {
 	$key = $obj->kind.$obj->id;
 	print '<tr class="oddeven'.(empty($obj->active) ? ' opacitymedium' : '').'">';
-	// Name: link to the card of Dolibarr
+	// Name: link to the simple card (or to the card of Dolibarr when the simple card is off)
 	print '<td class="tdoverflowmax250">';
 	if ($obj->kind == 'c') {
 		$company->id = (int) $obj->id;
@@ -303,14 +304,14 @@ foreach ($rows as $obj) {
 		$company->client = (int) $obj->client;
 		$company->fournisseur = (int) $obj->fournisseur;
 		$company->status = (int) $obj->active;
-		print $company->getNomUrl(1);
+		print (dolideskSimpleCardOn() ? dolideskCardLink('c', (int) $obj->id, (string) $obj->name) : $company->getNomUrl(1));
 		print ' <span class="badge badge-secondary">'.$langs->trans('DoliDeskCompany').'</span>';
 	} else {
 		$contact->id = (int) $obj->id;
 		$contact->lastname = (string) $obj->name;
 		$contact->firstname = (string) $obj->firstname;
 		$contact->statut = (int) $obj->active;
-		print $contact->getNomUrl(1);
+		print (dolideskSimpleCardOn() ? dolideskCardLink('p', (int) $obj->id, trim($obj->firstname.' '.$obj->name)) : $contact->getNomUrl(1));
 		print ' <span class="badge badge-info">'.$langs->trans('DoliDeskPerson').'</span>';
 	}
 	print '</td>';
@@ -328,11 +329,11 @@ foreach ($rows as $obj) {
 		$people = $links['people'][(int) $obj->id] ?? array();
 		$names = array();
 		foreach ($people as $person) {
-			$names[] = '<a href="'.DOL_URL_ROOT.'/contact/card.php?id='.((int) $person['id']).'">'.dol_escape_htmltag($person['name']).'</a>'.($person['job'] !== '' ? ' <span class="opacitymedium">('.dol_escape_htmltag($person['job']).')</span>' : '');
+			$names[] = '<a href="'.dol_escape_htmltag(dolideskCardUrl('p', (int) $person['id'])).'">'.dol_escape_htmltag($person['name']).'</a>'.($person['job'] !== '' ? ' <span class="opacitymedium">('.dol_escape_htmltag($person['job']).')</span>' : '');
 		}
 		print implode(', ', $names);
 	} elseif ((int) $obj->socid > 0) {
-		print '<a href="'.DOL_URL_ROOT.'/societe/card.php?socid='.((int) $obj->socid).'">'.dol_escape_htmltag((string) $obj->socname).'</a>';
+		print '<a href="'.dol_escape_htmltag(dolideskCardUrl('c', (int) $obj->socid)).'">'.dol_escape_htmltag((string) $obj->socname).'</a>';
 		if ((string) $obj->job !== '') {
 			print ' <span class="opacitymedium">('.dol_escape_htmltag($obj->job).')</span>';
 		}
