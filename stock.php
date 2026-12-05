@@ -95,11 +95,28 @@ $filters = array(
 	'search' => GETPOST('search_all', 'alphanohtml'),
 );
 $search_status = GETPOST('search_status', 'aZ09');
+// Stock at a past date (end of that day): empty or today = the stock of today
+$search_date = GETPOST('search_date', 'alpha');
+$atdate = 0;
+if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $search_date, $reg) && checkdate((int) $reg[2], (int) $reg[3], (int) $reg[1])) {
+	$atdate = dol_mktime(23, 59, 59, (int) $reg[2], (int) $reg[3], (int) $reg[1]);
+	if ($atdate >= dol_mktime(0, 0, 0, (int) dol_print_date(dol_now(), '%m'), (int) dol_print_date(dol_now(), '%d'), (int) dol_print_date(dol_now(), '%Y'))) {
+		$atdate = 0;
+	}
+}
+if (!$atdate) {
+	$search_date = '';
+}
 $show = GETPOST('show', 'aZ09');	// expiring, noorigin, below, negative
 if (GETPOST('button_removefilter', 'alpha') || GETPOST('button_removefilter.x', 'alpha')) {
 	$filters = array('warehouse' => 0, 'nature' => '', 'typology' => '', 'search' => '');
 	$search_status = '';
+	$search_date = '';
+	$atdate = 0;
 	$show = '';
+}
+if ($atdate) {
+	$show = '';	// The counters speak of today
 }
 // Typology of the products (extrafield of doliDesk): replaces the nature of Dolibarr in the filters
 $extrafields = new ExtraFields($db);
@@ -110,7 +127,7 @@ if (!isset($typologies[$filters['typology']])) {
 }
 $limit = GETPOSTINT('limit') ? GETPOSTINT('limit') : $conf->liste_limit;
 $page = max(0, GETPOSTINT('page'));
-$canmove = $user->hasRight('stock', 'mouvement', 'creer');
+$canmove = ($user->hasRight('stock', 'mouvement', 'creer') && !$atdate);
 
 $hookmanager->initHooks(array('dolideskstock'));
 
@@ -119,7 +136,7 @@ $hookmanager->initHooks(array('dolideskstock'));
  * Data
  */
 
-$rows = dolideskStockRows($db, $view, $filters);
+$rows = ($atdate ? dolideskStockRowsAtDate($db, $view, $filters, $atdate) : dolideskStockRows($db, $view, $filters));
 $counters = dolideskStockCounters($db);
 
 // Data of the other modules (organic status of the lots, notes of the warehouses, rows to regularize)
@@ -183,6 +200,17 @@ if ($page * $limit >= $nbtotal) {
 }
 $pagerows = array_slice($filtered, $page * $limit, $limit);
 
+// Expected stock (view by product, stock of today, all the warehouses): orders of Dolibarr and the other modules
+$forecast = array();
+$showforecast = ($view == 'product' && !$atdate && empty($filters['warehouse']));
+if ($showforecast) {
+	$stock = array();
+	foreach ($pagerows as $row) {
+		$stock[(int) $row->fk_product] = (float) $row->qty;
+	}
+	$forecast = dolideskStockForecast($db, $hookmanager, $stock);
+}
+
 // Units
 $units = array();
 $resql = $db->query("SELECT rowid, short_label FROM ".$db->prefix()."c_units");
@@ -206,7 +234,6 @@ print '<div class="dd-header"><div>';
 print '<h1>'.dol_escape_htmltag($title).'</h1>';
 print '<p>'.$langs->trans('DoliDeskStockIntro').'</p>';
 print '</div><div class="dd-actions">';
-print '<a class="dd-link-secondary" href="'.DOL_URL_ROOT.'/product/stock/stockatdate.php">'.img_picto('', 'fa-calendar-alt', 'class="pictofixedwidth"').$langs->trans('StockAtDate').'</a>';
 print '<a class="dd-link-secondary" href="'.dol_buildpath('/dolidesk/movements.php', 1).'">'.img_picto('', 'fa-exchange-alt', 'class="pictofixedwidth"').$langs->trans('Movements').'</a>';
 if (dolideskSimpleProductOn() && ($user->hasRight('produit', 'creer') || $user->hasRight('service', 'creer'))) {
 	print '<a class="dd-button" href="'.dol_buildpath('/dolidesk/newproduct.php', 1).'">+ '.$langs->trans('DoliDeskNewProduct').'</a>';
@@ -221,8 +248,8 @@ $cards = array(
 	'noorigin' => array($langs->trans('DoliDeskLotsWithoutOrigin'), $counters['noorigin'], 'lot'),
 	'negative' => array($langs->trans('DoliDeskNegativeStock'), $counters['negative'], 'warehouse'),
 );
-print '<div class="dd-counters">';
-foreach ($cards as $code => $card) {
+print ($atdate ? '' : '<div class="dd-counters">');
+foreach ($atdate ? array() : $cards as $code => $card) {
 	// Rows to regularize: only when a module provides them (doliFarm with doliTrace)
 	if ($code == 'regularize' && !$hasregularize) {
 		continue;
@@ -234,10 +261,10 @@ foreach ($cards as $code => $card) {
 	print '<a class="dd-card dd-counter'.($card[1] ? ' dd-counter-warn' : '').($show == $code ? ' dd-on' : '').'" href="'.dol_escape_htmltag($url).'">';
 	print '<span class="dd-counter-label">'.dol_escape_htmltag($card[0]).'</span><span class="dd-counter-nb">'.((int) $card[1]).'</span></a>';
 }
-print '</div>';
+print ($atdate ? '' : '</div>');
 
 // Rows to regularize (treatments over the stock): they do not block the register, they stay visible until a purchase or a correction
-if (!empty($info['to_regularize'])) {
+if (!empty($info['to_regularize']) && !$atdate) {
 	print '<div id="dolidesk-regularize" class="dd-card dd-section">';
 	print '<div class="dd-section-head"><h2>'.img_warning().' '.$langs->trans('DoliDeskToRegularize').'</h2></div>';
 	print '<div class="dd-table-wrap"><table class="dd-table dd-compact"><colgroup><col style="width: 30%"><col style="width: 25%"><col style="width: 30%"><col style="width: 15%"></colgroup><tbody>';
@@ -255,7 +282,7 @@ if (!empty($info['to_regularize'])) {
 }
 
 // Filters in a card as in the list of contacts: search (refreshed while typing), view as chips, the other filters
-$baseurl = $_SERVER['PHP_SELF'].'?search_warehouse='.((int) $filters['warehouse']).'&search_nature='.urlencode((string) $filters['nature']).'&search_typology='.urlencode((string) $filters['typology']).'&search_status='.urlencode($search_status).'&search_all='.urlencode((string) $filters['search']);
+$baseurl = $_SERVER['PHP_SELF'].'?search_date='.urlencode($search_date).'&search_warehouse='.((int) $filters['warehouse']).'&search_nature='.urlencode((string) $filters['nature']).'&search_typology='.urlencode((string) $filters['typology']).'&search_status='.urlencode($search_status).'&search_all='.urlencode((string) $filters['search']);
 $views = array();
 if (isModEnabled('productbatch')) {
 	$views['lot'] = $langs->trans('DoliDeskByLot');
@@ -281,6 +308,8 @@ if ($show !== '') {
 }
 print '</div>';
 print '<div class="dd-more-filters">';
+// Date in the past: the stock of the end of that day
+print '<span>'.$langs->trans('DoliDeskAtDate').' <input type="date" name="search_date" class="flat" value="'.dol_escape_htmltag($search_date).'" max="'.dol_print_date(dol_time_plus_duree(dol_now(), -1, 'd'), '%Y-%m-%d').'"></span>';
 // Warehouses as a simple select like the other filters: name and place, sub-warehouses under their parent
 print '<span>'.$langs->trans('Warehouse').' <select name="search_warehouse" class="flat"><option value="">'.$langs->trans('DoliDeskAllWarehouses').'</option>';
 foreach (dolideskWarehouseOptions($db) as $wid => $wlabel) {
@@ -313,9 +342,12 @@ print '</div>';
 print '</form>';
 
 // Table
-$param = '&view='.$view.'&search_warehouse='.((int) $filters['warehouse']).'&search_nature='.urlencode((string) $filters['nature']).'&search_typology='.urlencode((string) $filters['typology']).'&search_status='.urlencode($search_status).'&search_all='.urlencode((string) $filters['search']).'&show='.urlencode($show);
+$param = '&view='.$view.'&search_date='.urlencode($search_date).'&search_warehouse='.((int) $filters['warehouse']).'&search_nature='.urlencode((string) $filters['nature']).'&search_typology='.urlencode((string) $filters['typology']).'&search_status='.urlencode($search_status).'&search_all='.urlencode((string) $filters['search']).'&show='.urlencode($show);
 // Results: refreshed while typing in the search (js/dolidesk.js)
 print '<div id="dd-results">';
+if ($atdate) {
+	print '<div class="dd-alert">'.img_picto('', 'fa-history', 'class="pictofixedwidth"').$langs->trans('DoliDeskStockAtDateNote', dol_print_date($atdate, 'day')).'</div>';
+}
 print '<div class="dd-card dd-table-wrap">';
 print '<table class="dd-table dd-compact">';
 $unit = function ($row) use ($units) {
@@ -388,8 +420,24 @@ if ($view == 'lot') {
 	}
 	$colspan = ($hasstatus ? 8 : 7);
 } elseif ($view == 'product') {
-	print (isModEnabled('productbatch') ? '<colgroup><col style="width: 30%"><col style="width: 12%"><col style="width: 13%"><col style="width: 13%"><col style="width: 10%"><col style="width: 7%"><col style="width: 15%"></colgroup>' : '<colgroup><col style="width: 37%"><col style="width: 12%"><col style="width: 13%"><col style="width: 13%"><col style="width: 10%"><col style="width: 15%"></colgroup>');
-	print '<thead><tr><th>'.$langs->trans('Product').'</th><th class="right">'.$langs->trans('Stock').'</th><th class="right">'.$langs->trans('StockLimitShort').'</th>';
+	$widths = array(30, 12, 13, 13, 10, 7, 15);
+	if ($showforecast) {
+		$widths = array(26, 11, 13, 11, 11, 9, 6, 13);
+	}
+	if (!isModEnabled('productbatch')) {
+		$widths[0] += $widths[count($widths) - 2];
+		array_splice($widths, count($widths) - 2, 1);
+	}
+	print '<colgroup>';
+	foreach ($widths as $width) {
+		print '<col style="width: '.$width.'%">';
+	}
+	print '</colgroup>';
+	print '<thead><tr><th>'.$langs->trans('Product').'</th><th class="right">'.$langs->trans('Stock').'</th>';
+	if ($showforecast) {
+		print '<th class="right">'.$form->textwithpicto($langs->trans('DoliDeskExpected'), $langs->trans('DoliDeskExpectedHelp')).'</th>';
+	}
+	print '<th class="right">'.$langs->trans('StockLimitShort').'</th>';
 	print '<th class="right">'.$langs->trans('DesiredStock').'</th><th class="center">'.$langs->trans('Warehouses').'</th>';
 	if (isModEnabled('productbatch')) {
 		print '<th class="center">'.$langs->trans('DoliDeskLots').'</th>';
@@ -400,6 +448,21 @@ if ($view == 'lot') {
 		print '<tr'.((float) $row->qty < 0 ? ' class="dd-neg"' : '').'>';
 		print '<td>'.$productlink($row).'</td>';
 		print '<td class="right nowraponall'.((float) $row->qty < 0 ? ' error' : '').'">'.price((float) $row->qty, 0, $langs, 0, -1, -1).$unit($row).'</td>';
+		if ($showforecast) {
+			$fc = $forecast[(int) $row->fk_product] ?? array('qty' => (float) $row->qty, 'items' => array());
+			print '<td class="right nowraponall">';
+			if ($fc['items']) {
+				$tip = '<b>'.$langs->trans('DoliDeskExpected').'</b><br>'.$langs->trans('Stock').': '.price((float) $row->qty, 0, $langs, 0, -1, -1).$unit($row);
+				foreach ($fc['items'] as $item) {
+					$tip .= '<br>'.($item['qty'] > 0 ? '+' : '').price($item['qty'], 0, $langs, 0, -1, -1).$unit($row).' &middot; '.$item['label'].($item['date'] ? ' &middot; '.dol_print_date($item['date'], 'day') : '');
+				}
+				$css = ($fc['qty'] < 0 ? 'error' : ((float) $row->seuil_stock_alerte > 0 && $fc['qty'] < (float) $row->seuil_stock_alerte ? 'warning' : ''));
+				print $form->textwithpicto('<span class="'.$css.'">'.price($fc['qty'], 0, $langs, 0, -1, -1).$unit($row).'</span>', $tip, 1, 'info', '', 0, 3);
+			} else {
+				print '<span class="dd-sub">'.price((float) $row->qty, 0, $langs, 0, -1, -1).$unit($row).'</span>';
+			}
+			print '</td>';
+		}
 		print '<td class="right">'.((float) $row->seuil_stock_alerte > 0 ? price((float) $row->seuil_stock_alerte, 0, $langs, 0, -1, -1) : '').'</td>';
 		print '<td class="right">'.((float) $row->desiredstock > 0 ? price((float) $row->desiredstock, 0, $langs, 0, -1, -1) : '').'</td>';
 		print '<td class="center">'.((int) $row->nbwarehouses).'</td>';
@@ -413,7 +476,7 @@ if ($view == 'lot') {
 		print '</td>';
 		print '</tr>';
 	}
-	$colspan = (isModEnabled('productbatch') ? 7 : 6);
+	$colspan = (isModEnabled('productbatch') ? 7 : 6) + ($showforecast ? 1 : 0);
 } else {
 	print (isModEnabled('productbatch') ? '<colgroup><col style="width: 30%"><col style="width: 40%"><col style="width: 14%"><col style="width: 8%"><col style="width: 8%"></colgroup>' : '<colgroup><col style="width: 34%"><col style="width: 44%"><col style="width: 14%"><col style="width: 8%"></colgroup>');
 	print '<thead><tr><th>'.$langs->trans('Warehouse').'</th><th>'.$langs->trans('Product').'</th><th class="right">'.$langs->trans('Stock').'</th>';

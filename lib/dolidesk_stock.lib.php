@@ -172,6 +172,205 @@ function dolideskStockRows($db, $view, $filters)
 }
 
 /**
+ * Rows of the page "Stock and lots" at a past date: the stock of today less the movements after the end of that day,
+ * by product, warehouse and lot, then grouped as the view (read only; the same rule of "Stock at date" of Dolibarr,
+ * here also by lot). Lots used up since then come back with their quantity of that day.
+ *
+ * @param	DoliDB					$db			Database handler
+ * @param	string					$view		'lot', 'product' or 'warehouse'
+ * @param	array<string,mixed>		$filters	As dolideskStockRows()
+ * @param	int						$date		End of the day (timestamp)
+ * @return	array<int,object>					Rows with the fields of dolideskStockRows()
+ */
+function dolideskStockRowsAtDate($db, $view, $filters, $date)
+{
+	$p = $db->prefix();
+	$stockentities = getEntity('stock');
+	$fine = array();	// "product|warehouse|lot" => quantity
+	$add = function ($productid, $warehouseid, $batch, $qty) use (&$fine) {
+		$key = ((int) $productid).'|'.((int) $warehouseid).'|'.((string) $batch);
+		$fine[$key] = ($fine[$key] ?? 0.0) + (float) $qty;
+	};
+	// Stock of today: by lot for the products managed by lot, by warehouse for the others
+	$sql = "SELECT ps.fk_product, ps.fk_entrepot, pb.batch, pb.qty FROM ".$p."product_batch as pb";
+	$sql .= " INNER JOIN ".$p."product_stock as ps ON ps.rowid = pb.fk_product_stock";
+	$sql .= " INNER JOIN ".$p."product as pr ON pr.rowid = ps.fk_product";
+	$sql .= " INNER JOIN ".$p."entrepot as e ON e.rowid = ps.fk_entrepot";
+	$sql .= " WHERE e.entity IN (".$stockentities.") AND pr.tobatch > 0 AND pb.qty <> 0";
+	$resql = $db->query($sql);
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$add($obj->fk_product, $obj->fk_entrepot, $obj->batch, $obj->qty);
+	}
+	$sql = "SELECT ps.fk_product, ps.fk_entrepot, ps.reel FROM ".$p."product_stock as ps";
+	$sql .= " INNER JOIN ".$p."product as pr ON pr.rowid = ps.fk_product";
+	$sql .= " INNER JOIN ".$p."entrepot as e ON e.rowid = ps.fk_entrepot";
+	$sql .= " WHERE e.entity IN (".$stockentities.") AND (pr.tobatch = 0 OR pr.tobatch IS NULL) AND ps.reel <> 0";
+	$resql = $db->query($sql);
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$add($obj->fk_product, $obj->fk_entrepot, '', $obj->reel);
+	}
+	// Less the movements after the date
+	$sql = "SELECT sm.fk_product, sm.fk_entrepot, sm.batch, pr.tobatch, SUM(sm.value) as qty FROM ".$p."stock_mouvement as sm";
+	$sql .= " INNER JOIN ".$p."product as pr ON pr.rowid = sm.fk_product";
+	$sql .= " INNER JOIN ".$p."entrepot as e ON e.rowid = sm.fk_entrepot";
+	$sql .= " WHERE e.entity IN (".$stockentities.") AND sm.datem > '".$db->idate($date)."'";
+	$sql .= " GROUP BY sm.fk_product, sm.fk_entrepot, sm.batch, pr.tobatch";
+	$resql = $db->query($sql);
+	if (!$resql) {
+		dol_syslog(__FUNCTION__.' '.$db->lasterror(), LOG_ERR);
+	}
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$add($obj->fk_product, $obj->fk_entrepot, ((int) $obj->tobatch > 0 ? (string) $obj->batch : ''), -(float) $obj->qty);
+	}
+	$fine = array_filter($fine, function ($qty) {
+		return abs($qty) > 1e-9;
+	});
+	if (empty($fine)) {
+		return array();
+	}
+
+	// Products, warehouses and lots of the keys, with the filters of the page
+	$productids = array();
+	$warehouseids = array();
+	foreach (array_keys($fine) as $key) {
+		list($productid, $warehouseid) = explode('|', $key);
+		$productids[(int) $productid] = (int) $productid;
+		$warehouseids[(int) $warehouseid] = (int) $warehouseid;
+	}
+	$products = array();
+	$sql = "SELECT pr.rowid, pr.ref, pr.label, pr.fk_unit, pr.tobatch, pr.seuil_stock_alerte, pr.desiredstock FROM ".$p."product as pr";
+	$sql .= " WHERE pr.rowid IN (".$db->sanitize(implode(',', $productids)).") AND pr.entity IN (".getEntity('product').")";
+	if (isset($filters['nature']) && $filters['nature'] !== '') {
+		$sql .= " AND pr.finished = ".((int) $filters['nature']);
+	}
+	if (!empty($filters['typology'])) {
+		$sql .= " AND EXISTS (SELECT 1 FROM ".$p."product_extrafields as pe WHERE pe.fk_object = pr.rowid AND pe.dolidesk_typology = '".$db->escape((string) $filters['typology'])."')";
+	}
+	$resql = $db->query($sql);
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$products[(int) $obj->rowid] = $obj;
+	}
+	$warehouses = array();
+	$resql = $db->query("SELECT rowid, ref, lieu FROM ".$p."entrepot WHERE rowid IN (".$db->sanitize(implode(',', $warehouseids)).")");
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$warehouses[(int) $obj->rowid] = $obj;
+	}
+	$lots = array();
+	$sql = "SELECT rowid, fk_product, batch, eatby, sellby FROM ".$p."product_lot WHERE fk_product IN (".$db->sanitize(implode(',', $productids)).") AND entity IN (".getEntity('product_lot').")";
+	$resql = $db->query($sql);
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$lots[((int) $obj->fk_product).'|'.$obj->batch] = $obj;
+	}
+	// Search: every word in the reference or name of the product, the lot or (view by warehouse) the warehouse
+	$words = array_filter(preg_split('/\s+/', dol_strtolower(trim((string) ($filters['search'] ?? '')))));
+	$match = function ($texts) use ($words) {
+		$haystack = dol_strtolower(implode(' ', $texts));
+		foreach ($words as $word) {
+			if (strpos($haystack, $word) === false) {
+				return false;
+			}
+		}
+		return true;
+	};
+
+	$rows = array();
+	foreach ($fine as $key => $qty) {
+		list($productid, $warehouseid, $batch) = explode('|', $key, 3);
+		$productid = (int) $productid;
+		$warehouseid = (int) $warehouseid;
+		if (!isset($products[$productid]) || !isset($warehouses[$warehouseid]) || (!empty($filters['warehouse']) && $warehouseid != (int) $filters['warehouse'])) {
+			continue;
+		}
+		$pr = $products[$productid];
+		$wh = $warehouses[$warehouseid];
+		$texts = array($pr->ref, $pr->label, $batch);
+		if ($view == 'warehouse') {
+			$texts[] = $wh->ref;
+			$texts[] = $wh->lieu;
+		}
+		if ($words && !$match($texts)) {
+			continue;
+		}
+		$group = ($view == 'lot' ? $key : ($view == 'product' ? (string) $productid : $productid.'|'.$warehouseid));
+		if (!isset($rows[$group])) {
+			$lot = ($batch !== '' ? ($lots[$productid.'|'.$batch] ?? null) : null);
+			$rows[$group] = (object) array(
+				'id' => 0, 'batch' => $batch, 'qty' => 0.0, 'fk_product' => $productid, 'fk_entrepot' => ($view == 'product' ? 0 : $warehouseid),
+				'pref' => $pr->ref, 'plabel' => $pr->label, 'fk_unit' => $pr->fk_unit, 'tobatch' => $pr->tobatch,
+				'seuil_stock_alerte' => $pr->seuil_stock_alerte, 'desiredstock' => $pr->desiredstock,
+				'wref' => $wh->ref, 'wlabel' => $wh->lieu, 'lotid' => ($lot ? $lot->rowid : null), 'eatby' => ($lot ? $lot->eatby : null), 'sellby' => ($lot ? $lot->sellby : null),
+				'nbwarehouses' => 0, 'nblots' => 0, 'warehouseset' => array(), 'lotset' => array(),
+			);
+		}
+		$row = $rows[$group];
+		$row->qty += $qty;
+		$row->warehouseset[$warehouseid] = 1;
+		if ($batch !== '') {
+			$row->lotset[$batch] = 1;
+		}
+	}
+	foreach ($rows as $row) {
+		$row->nbwarehouses = count($row->warehouseset);
+		$row->nblots = count($row->lotset);
+		unset($row->warehouseset, $row->lotset);
+	}
+	$rows = array_values($rows);
+	usort($rows, function ($a, $b) use ($view) {
+		$first = ($view == 'warehouse' ? strcmp((string) $a->wref, (string) $b->wref) : 0);
+		return ($first ?: (strcasecmp((string) $a->plabel, (string) $b->plabel) ?: strcmp((string) $a->batch.$a->wref, (string) $b->batch.$b->wref)));
+	});
+	return $rows;
+}
+
+/**
+ * Expected stock of products: stock of today plus what Dolibarr expects (orders to receive and to ship, manufacturing
+ * orders, as the virtual stock of the setup of the module Stock) plus what the other modules expect (hook
+ * dolideskStockForecast, keys "p<id>": doliTrace through doliFarm gives the harvests still to come and the drafts)
+ *
+ * @param	DoliDB				$db				Database handler
+ * @param	HookManager			$hookmanager	Hook manager (context dolideskstock)
+ * @param	array<int,float>	$stock			Product => stock of today
+ * @return	array<int,array{qty:float,items:array<int,array{label:string,qty:float,date:int}>}>	Product => expected stock and its items
+ */
+function dolideskStockForecast($db, $hookmanager, $stock)
+{
+	global $langs;
+
+	$out = array();
+	if (empty($stock)) {
+		return $out;
+	}
+	foreach ($stock as $productid => $qty) {
+		$out[$productid] = array('qty' => (float) $qty, 'items' => array());
+		$product = new Product($db);
+		if ($product->fetch((int) $productid) > 0 && $product->load_stock('warehouseopen,warehouseinternal,nobatch') > 0) {
+			$delta = (float) $product->stock_theorique - (float) $product->stock_reel;
+			if (abs($delta) > 1e-9) {
+				$out[$productid]['qty'] += $delta;
+				$out[$productid]['items'][] = array('label' => $langs->trans('DoliDeskForecastDolibarr'), 'qty' => $delta, 'date' => 0);
+			}
+		}
+	}
+	$parameters = array('productids' => array_keys($stock));
+	$hookdata = array();
+	$hookmanager->executeHooks('dolideskStockForecast', $parameters, $hookdata);
+	foreach ((array) $hookmanager->resArray as $key => $items) {
+		$productid = (int) substr((string) $key, 1);
+		if (!isset($out[$productid]) || !is_array($items)) {
+			continue;
+		}
+		foreach ($items as $item) {
+			if (!is_array($item) || !isset($item['qty'])) {
+				continue;
+			}
+			$out[$productid]['qty'] += (float) $item['qty'];
+			$out[$productid]['items'][] = array('label' => (string) ($item['label'] ?? ''), 'qty' => (float) $item['qty'], 'date' => (int) ($item['date'] ?? 0));
+		}
+	}
+	return $out;
+}
+
+/**
  * Warehouses for the filter: open ones, each parent followed by its sub-warehouses, label "ref (place)"
  *
  * @param	DoliDB	$db		Database handler
