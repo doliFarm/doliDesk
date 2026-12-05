@@ -58,7 +58,6 @@ if (!$res) {
 }
 
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
-require_once DOL_DOCUMENT_ROOT.'/product/class/html.formproduct.class.php';
 require_once DOL_DOCUMENT_ROOT.'/product/class/product.class.php';
 require_once DOL_DOCUMENT_ROOT.'/product/stock/class/entrepot.class.php';
 dol_include_once('/dolidesk/lib/dolidesk_stock.lib.php');
@@ -90,7 +89,7 @@ if (!in_array($view, array('lot', 'product', 'warehouse'), true)) {
 	$view = (isModEnabled('productbatch') ? 'lot' : 'product');
 }
 $filters = array(
-	'warehouse' => GETPOSTINT('search_warehouse'),
+	'warehouse' => max(0, GETPOSTINT('search_warehouse')),	// -1 = all the warehouses
 	'nature' => GETPOST('search_nature', 'alpha'),
 	'typology' => GETPOST('search_typology', 'aZ09'),
 	'search' => GETPOST('search_all', 'alphanohtml'),
@@ -197,7 +196,6 @@ while ($resql && ($obj = $db->fetch_object($resql))) {
  */
 
 $form = new Form($db);
-$formproduct = new FormProduct($db);
 $title = $langs->trans('DoliDeskStockTitle');
 
 llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js?v='.filemtime(__DIR__.'/js/dolidesk.js')), array('/dolidesk/css/dolidesk.css?v='.filemtime(__DIR__.'/css/dolidesk.css')), '', 'mod-dolidesk page-stock dolidesk-look');
@@ -283,22 +281,27 @@ if ($show !== '') {
 }
 print '</div>';
 print '<div class="dd-more-filters">';
-print '<span>'.$langs->trans('Warehouse').' '.$formproduct->selectWarehouses($filters['warehouse'] ?: '', 'search_warehouse', '', 1, 0, 0, '', 0, 0, array(), 'minwidth200').'</span>';
+// Warehouses as a simple select like the other filters: name and place, sub-warehouses under their parent
+print '<span>'.$langs->trans('Warehouse').' <select name="search_warehouse" class="flat"><option value="">'.$langs->trans('DoliDeskAllWarehouses').'</option>';
+foreach (dolideskWarehouseOptions($db) as $wid => $wlabel) {
+	print '<option value="'.((int) $wid).'"'.($filters['warehouse'] == $wid ? ' selected' : '').'>'.dol_escape_htmltag($wlabel).'</option>';
+}
+print '</select></span>';
 if ($hasstatus) {
-	print '<span>'.dol_escape_htmltag($statustitle).' <select name="search_status" class="flat"><option value="">&nbsp;</option>';
+	print '<span>'.dol_escape_htmltag($statustitle).' <select name="search_status" class="flat"><option value="">'.$langs->trans('All').'</option>';
 	foreach ($info['status_labels'] as $code => $def) {
 		print '<option value="'.dol_escape_htmltag((string) $code).'"'.($search_status === (string) $code ? ' selected' : '').'>'.dol_escape_htmltag((string) $def[0]).'</option>';
 	}
 	print '</select></span>';
 }
 if ($typologies) {
-	print '<span>'.$langs->trans('DoliDeskTypology').' <select name="search_typology" class="flat"><option value="">&nbsp;</option>';
+	print '<span>'.$langs->trans('DoliDeskTypology').' <select name="search_typology" class="flat"><option value="">'.$langs->trans('All').'</option>';
 	foreach ($typologies as $code => $def) {
 		print '<option value="'.$code.'"'.($filters['typology'] === $code ? ' selected' : '').'>'.$langs->trans($def[0]).'</option>';
 	}
 	print '</select></span>';
 } else {
-	print '<span>'.$langs->trans('Nature').' <select name="search_nature" class="flat"><option value="">&nbsp;</option>';
+	print '<span>'.$langs->trans('Nature').' <select name="search_nature" class="flat"><option value="">'.$langs->trans('All').'</option>';
 	print '<option value="0"'.($filters['nature'] === '0' ? ' selected' : '').'>'.$langs->trans('RowMaterial').'</option>';
 	print '<option value="1"'.($filters['nature'] === '1' ? ' selected' : '').'>'.$langs->trans('Finished').'</option>';
 	print '</select></span>';

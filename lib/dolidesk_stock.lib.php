@@ -172,6 +172,38 @@ function dolideskStockRows($db, $view, $filters)
 }
 
 /**
+ * Warehouses for the filter: open ones, each parent followed by its sub-warehouses, label "ref (place)"
+ *
+ * @param	DoliDB	$db		Database handler
+ * @return	array<int,string>	Id => label
+ */
+function dolideskWarehouseOptions($db)
+{
+	$all = array();
+	$sql = "SELECT rowid, ref, lieu, fk_parent FROM ".$db->prefix()."entrepot";
+	$sql .= " WHERE entity IN (".getEntity('stock').") AND statut > 0 ORDER BY ref";
+	$resql = $db->query($sql);
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$all[(int) $obj->rowid] = array('label' => (string) $obj->ref.((string) $obj->lieu !== '' ? ' ('.$obj->lieu.')' : ''), 'parent' => (int) $obj->fk_parent);
+	}
+	$out = array();
+	$add = function ($parent, $level) use (&$add, &$out, $all) {
+		foreach ($all as $id => $def) {
+			// A sub-warehouse whose parent is closed is shown at the first level
+			$top = ($parent == 0 && ($def['parent'] == 0 || !isset($all[$def['parent']])));
+			if ($top || ($parent > 0 && $def['parent'] == $parent)) {
+				$out[$id] = str_repeat('— ', $level).$def['label'];
+				if ($level < 5) {
+					$add($id, $level + 1);
+				}
+			}
+		}
+	};
+	$add(0, 0);
+	return $out;
+}
+
+/**
  * Origin of lots: the first entry in stock of the lot that has an origin (purchase, production, harvest...)
  *
  * @param	DoliDB										$db		Database handler

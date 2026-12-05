@@ -257,3 +257,4 @@ DoliDeskHideCoreStockMenu = Hide the blocks of Dolibarr of the left menu of the 
 DoliDeskHideCoreStockMenuHelp = In the area Logistics the blocks Products, Services, Warehouses, Inventories, Transfers, Shipments and Receptions of Dolibarr are not shown: their pages open from Stock and lots, from the cards and from the links. The entries of the other modules stay.
 DoliDeskMenuMovements = Movements
 DoliDeskMenuShipments = Shipments
+DoliDeskAllWarehouses = All warehouses

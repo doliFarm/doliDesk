@@ -257,3 +257,4 @@ DoliDeskHideCoreStockMenu = Nascondi i blocchi di Dolibarr del menu di sinistra 
 DoliDeskHideCoreStockMenuHelp = Nell'area Logistica i blocchi Prodotti, Servizi, Magazzini, Inventari, Trasferimenti, Spedizioni e Ricevimenti di Dolibarr non compaiono: le loro pagine si aprono da Scorte e lotti, dalle schede e dai collegamenti. Le voci degli altri moduli restano.
 DoliDeskMenuMovements = Movimenti
 DoliDeskMenuShipments = Spedizioni
+DoliDeskAllWarehouses = Tutti i magazzini

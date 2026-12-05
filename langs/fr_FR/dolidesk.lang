@@ -257,3 +257,4 @@ DoliDeskHideCoreStockMenu = Masquer les blocs de Dolibarr du menu de gauche de l
 DoliDeskHideCoreStockMenuHelp = Dans l'espace Logistique les blocs Produits, Services, Entrepôts, Inventaires, Transferts, Expéditions et Réceptions de Dolibarr n'apparaissent pas : leurs pages s'ouvrent depuis Stocks et lots, les fiches et les liens. Les entrées des autres modules restent.
 DoliDeskMenuMovements = Mouvements
 DoliDeskMenuShipments = Expéditions
+DoliDeskAllWarehouses = Tous les entrepôts
