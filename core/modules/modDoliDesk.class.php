@@ -93,7 +93,9 @@ class modDoliDesk extends DolibarrModules
 			'models' => 0,
 			'printing' => 0,
 			'theme' => 0,
-			'css' => array(),
+			'css' => array(
+				'/dolidesk/css/dolidesk_palette.css.php',	// Colours of the chosen palette on the pages of doliDesk and of the suite
+			),
 			'js' => array(),
 			'hooks' => array(
 				'thirdpartycard',	// Card of a third party: fill from the VAT number (VIES), SDI code in capitals; button "Simple view"
@@ -139,9 +141,10 @@ class modDoliDesk extends DolibarrModules
 			4 => array('DOLIDESK_SIMPLE_CARD', 'chaine', '1', 'Simple card of the contacts', 0, 'current', 0),
 			5 => array('DOLIDESK_STOCK_REASON', 'chaine', '1', 'Reason mandatory for the manual movements of stock', 0, 'current', 0),
 			6 => array('DOLIDESK_LOT_EXPIRY_DAYS', 'chaine', '30', 'Days before the expiry of a lot to show it as expiring', 0, 'current', 0),
-			4 => array('DOLIDESK_HIDE_CORE_STOCK_MENU', 'chaine', '1', 'Blocks of Dolibarr of the left menu of the logistics hidden', 0, 'current', 0),
+			8 => array('DOLIDESK_HIDE_CORE_STOCK_MENU', 'chaine', '1', 'Blocks of Dolibarr of the left menu of the logistics hidden', 0, 'current', 0),
 			3 => array('DOLIDESK_HIDE_CORE_CONTACT_MENU', 'chaine', '1', 'Blocks Third party and Contacts/addresses of the left menu hidden', 0, 'current', 0),
 			7 => array('DOLIDESK_SIMPLE_PRODUCT', 'chaine', '1', 'Guided creation of the products and folding of the advanced fields', 0, 'current', 0),
+			9 => array('DOLIDESK_PALETTE', 'chaine', 'green', 'Palette of the colours of the pages of doliDesk and of the suite', 0, 'current', 0),
 		);
 
 		if (!isModEnabled("dolidesk")) {

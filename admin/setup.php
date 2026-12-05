@@ -59,6 +59,7 @@ if (!$res) {
 require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 require_once '../lib/dolidesk.lib.php';
 require_once '../lib/dolidesk_i18n.lib.php';
+require_once '../lib/dolidesk_palette.lib.php';
 
 /**
  * @var Conf $conf
@@ -108,6 +109,16 @@ if (in_array($action, array('i18non', 'i18noff'), true)) {
 	header('Location: '.$_SERVER['PHP_SELF']);
 	exit;
 }
+// Palette of the colours of the pages of doliDesk and of the suite, and colour of the top bar of Dolibarr
+if ($action == 'setpalette') {
+	if (dolideskPaletteSave($db, GETPOST('palette', 'aZ09'), GETPOSTINT('palette_topbar') > 0) > 0) {
+		setEventMessages($langs->trans('DoliDeskPaletteSaved'), null, 'mesgs');
+	} else {
+		setEventMessages($langs->trans('Error').' '.$db->lasterror(), null, 'errors');
+	}
+	header('Location: '.$_SERVER['PHP_SELF']);
+	exit;
+}
 // Days before the expiry of a lot to show it as expiring on the page "Stock and lots"
 if ($action == 'setexpirydays') {
 	$days = max(1, min(365, GETPOSTINT('DOLIDESK_LOT_EXPIRY_DAYS')));
@@ -140,7 +151,7 @@ if (in_array($action, array('simpleon', 'simpleoff'), true) && isset($simpleopti
 $help_url = '';
 $title = "DoliDeskSetup";
 
-llxHeader('', $langs->trans($title), $help_url, '', 0, 0, '', '', '', 'mod-dolidesk page-admin_setup');
+llxHeader('', $langs->trans($title), $help_url, '', 0, 0, '', array('/dolidesk/css/dolidesk.css'), '', 'mod-dolidesk page-admin_setup');
 
 // Subheader
 $linkback = '<a href="'.($backtopage ? $backtopage : DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">'.img_picto($langs->trans("BackToModuleList"), 'back', 'class="pictofixedwidth"').'<span class="hideonsmartphone">'.$langs->trans("BackToModuleList").'</span></a>';
@@ -152,6 +163,45 @@ $head = dolideskAdminPrepareHead();
 print dol_get_fiche_head($head, 'settings', $langs->trans($title), -1, 'fa-address-book');
 
 print '<span class="opacitymedium">'.$langs->trans("DoliDeskSetupPage").'</span><br><br>';
+
+// Colours: three palettes, with a preview of the button, the chip and the header of a table
+$palettecode = dolideskPaletteCode();
+print '<form method="POST" action="'.$_SERVER['PHP_SELF'].'">';
+print '<input type="hidden" name="token" value="'.newToken().'">';
+print '<input type="hidden" name="action" value="setpalette">';
+print '<div class="div-table-responsive-no-min">';
+print '<table class="noborder centpercent">';
+print '<tr class="liste_titre"><td>'.$langs->trans("DoliDeskPalette").'</td></tr>';
+print '<tr class="oddeven"><td>';
+print '<span class="opacitymedium small">'.$langs->trans("DoliDeskPaletteHelp").'</span>';
+print '<div class="dolidesk-palettes">';
+foreach (dolideskPalettes() as $code => $p) {
+	print '<label class="dolidesk-palette'.($code == $palettecode ? ' selected' : '').'">';
+	print '<span class="dolidesk-palette-name"><input type="radio" name="palette" value="'.$code.'"'.($code == $palettecode ? ' checked' : '').'>'.$langs->trans($p['label']).'</span>';
+	print '<span class="dolidesk-palette-top" style="background: '.$p['top'].';"></span>';
+	print '<span class="dolidesk-palette-head" style="background: '.$p['head'].'; color: '.$p['headtext'].';">'.$langs->trans("DoliDeskPaletteHeader").'</span>';
+	print '<span class="dolidesk-palette-row"><span class="dolidesk-palette-button" style="background: '.$p['main'].';">+ '.$langs->trans("New").'</span>';
+	print '<span class="dolidesk-palette-chip" style="background: '.$p['main'].';">'.$langs->trans("All").'</span>';
+	print '<span class="dolidesk-palette-chip" style="border-color: '.$p['main'].'; color: '.$p['main'].'; background: #ffffff;">'.$langs->trans("Draft").'</span></span>';
+	print '</label>';
+}
+print '</div>';
+print '<label class="dolidesk-palette-topbar"><input type="checkbox" name="palette_topbar" value="1"'.(getDolGlobalInt('DOLIDESK_PALETTE_TOPBAR') ? ' checked' : '').'> '.$langs->trans("DoliDeskPaletteTopbar").'</label>';
+print '<br><span class="opacitymedium small">'.$langs->trans("DoliDeskPaletteTopbarHelp").'</span>';
+print '<div class="margintoponly"><input type="submit" class="button smallpaddingimp" value="'.dol_escape_htmltag($langs->trans("Save")).'"></div>';
+print '</td></tr>';
+print '</table>';
+print '</div>';
+print '</form>';
+print '<script>
+$(function () {
+	$(".dolidesk-palette input[type=radio]").on("change", function () {
+		$(".dolidesk-palette").removeClass("selected");
+		$(this).closest(".dolidesk-palette").addClass("selected");
+	});
+});
+</script>';
+print '<br>';
 
 // Names of the areas and translations
 print '<div class="div-table-responsive-no-min">';

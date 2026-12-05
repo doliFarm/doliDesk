@@ -21,6 +21,7 @@ body.dolidesk-look {
 	--dd-border2: #c9d0c6;
 	--dd-bg: #f4f5f1;
 	--dd-head: #f0f3ee;
+	--dd-head-text: #33403a;
 	--dd-warn: #8a4b0b;
 }
 body.dolidesk-look #id-right a:not(.butAction):not(.butActionRefused):not(.dd-button):not(.dd-chip) { color: var(--dd-green); }
@@ -85,8 +86,8 @@ button.dd-chip.dd-more { border-style: dashed; color: var(--dd-muted); }
 .dd-table-wrap { overflow-x: auto; }
 table.dd-table { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
 table.dd-table td, table.dd-table th { overflow-wrap: break-word; }
-table.dd-table th { background: var(--dd-head); text-align: left; color: var(--dd-text2); font-weight: 600; padding: 10px 14px; }
-table.dd-table th a { color: var(--dd-text2) !important; text-decoration: none; }
+table.dd-table th { background: var(--dd-head); text-align: left; color: var(--dd-head-text); font-weight: 600; padding: 10px 14px; }
+table.dd-table th a { color: var(--dd-head-text) !important; text-decoration: none; }
 table.dd-table td { padding: 11px 14px; border-top: 1px solid #e8ebe5; vertical-align: top; }
 table.dd-table tr.dd-inactive td { opacity: 0.55; }
 table.dd-table a.dd-name { font-weight: 600; text-decoration: none; }
@@ -120,7 +121,7 @@ select.dd-chip-select {
 .dd-section { padding: 6px 16px 14px; margin-bottom: 18px; }
 .dd-section .dd-table-wrap { margin: 0 -16px -14px; }
 .dd-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
-.dd-section-head h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--dd-text); }
+.dd-section-head h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--dd-head-text); }
 .dd-section-head a { font-size: 14px; text-decoration: none; }
 table.dd-fields { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.dd-fields td.titlefieldcreate { width: 32%; color: var(--dd-muted); padding: 8px 12px 8px 0; }
@@ -135,7 +136,7 @@ table.dd-fields-edit input[type=text], table.dd-fields-edit textarea, table.dd-f
 .dd-form-actions { display: flex; gap: 10px; margin: 14px 0 4px; }
 details.dd-advanced > summary { cursor: pointer; padding: 10px 0 6px; font-size: 17px; font-weight: 700; color: var(--dd-text); }
 .dd-box { margin-bottom: 18px; overflow: hidden; }
-.dd-box-title { background: var(--dd-head); padding: 10px 14px; font-weight: 600; color: var(--dd-text2); }
+.dd-box-title { background: var(--dd-head); padding: 10px 14px; font-weight: 600; color: var(--dd-head-text); }
 .dd-box-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid #e8ebe5; font-size: 14px; }
 .dd-box-row a { text-decoration: none; }
 .dd-box-value { white-space: nowrap; color: var(--dd-text2); text-align: right; }
@@ -173,3 +174,16 @@ table.dd-table tr.dd-neg td { background: #fbf3e8; }
 .dolidesk-typology .help { display: block; margin-top: 4px; font-size: 12px; color: var(--dd-muted); }
 table.dd-table.dd-compact th, table.dd-table.dd-compact td { padding-left: 8px; padding-right: 8px; }
 table.dd-table th { overflow-wrap: normal; word-break: normal; hyphens: auto; }
+
+/* Setup: palettes of colours with a preview */
+.dolidesk-palettes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 10px 0 12px; }
+.dolidesk-palette { display: flex; flex-direction: column; gap: 8px; border: 1px solid #c9d0c6; border-radius: 10px; padding: 12px; cursor: pointer; background: #ffffff; }
+.dolidesk-palette.selected { border-color: #1d2521; box-shadow: 0 0 0 1px #1d2521 inset; }
+.dolidesk-palette-name { font-weight: 600; }
+.dolidesk-palette-name input { margin-right: 6px; }
+.dolidesk-palette-top { display: block; height: 10px; border-radius: 4px; }
+.dolidesk-palette-head { display: block; padding: 6px 10px; border-radius: 6px; font-weight: 600; font-size: 13px; }
+.dolidesk-palette-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dolidesk-palette-button { color: #ffffff; padding: 6px 10px; border-radius: 6px; font-weight: 600; font-size: 13px; }
+.dolidesk-palette-chip { color: #ffffff; padding: 4px 10px; border-radius: 999px; font-size: 12px; border: 1px solid transparent; }
+.dolidesk-palette-topbar { display: inline-block; margin-top: 4px; }

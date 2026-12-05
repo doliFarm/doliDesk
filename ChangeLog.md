@@ -2,6 +2,7 @@
 
 ## 0.1.0 (in development)
 
+- Colours (setup): palettes Green (default), Ochre and Earth for buttons, links, chips, headers of the tables and titles of the boxes on the pages of doliDesk and of the doliFarm suite (`css/dolidesk_palette.css.php`, loaded on all the pages, sets only the colour variables; without doliDesk the suite stays green). Option "Top bar in the colour of the palette" (theme setting THEME_ELDY_TOPMENU_BACK1, for all of Dolibarr), off by default; turning it off gives back the colour of before. Fix: the default of the option "Simple card" was not created at the activation (two constants with the same index). Requires the reactivation of doliDesk.
 - Skeleton of the module: descriptor, setup page with the status of the standard modules used and of the modules of the doliFarm suite, about page from the README.
 - Third parties: button "Fill from VAT number" next to the VAT number in the card (VIES REST service of the European Commission, called only when the user presses the button): name, address, zip, town and province fill the empty fields.
 - Third parties: fields PEC (certified email) and SDI recipient code of the Italian e-invoicing (extrafields `dolidesk_pec`, `dolidesk_sdi`). The SDI code is saved in capitals without spaces; a wrong PEC or SDI code cancels the save (card, API, import).
