@@ -259,7 +259,6 @@ DoliDeskMenuMovements = Movimenti
 DoliDeskMenuShipments = Spedizioni
 DoliDeskAllWarehouses = Tutti i magazzini
 DoliDeskMovementsIntro = Entrate e uscite di magazzino, dalla più recente. Si registrano con acquisti, raccolte, produzioni, spedizioni e rettifiche.
-DoliDeskFullList = Elenco completo
 DoliDeskSearchMovement = Cerca prodotto, lotto, causale o codice
 DoliDeskMovementIn = Entrate
 DoliDeskMovementOut = Uscite

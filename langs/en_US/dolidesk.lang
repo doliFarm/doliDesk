@@ -259,7 +259,6 @@ DoliDeskMenuMovements = Movements
 DoliDeskMenuShipments = Shipments
 DoliDeskAllWarehouses = All warehouses
 DoliDeskMovementsIntro = Stock entries and exits, the most recent first. They are made by purchases, harvests, productions, shipments and corrections.
-DoliDeskFullList = Full list
 DoliDeskSearchMovement = Search product, lot, reason or code
 DoliDeskMovementIn = Entries
 DoliDeskMovementOut = Exits

@@ -156,12 +156,10 @@ $form = new Form($db);
 $title = $langs->trans('DoliDeskMenuMovements');
 llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js?v='.filemtime(__DIR__.'/js/dolidesk.js')), array('/dolidesk/css/dolidesk.css?v='.filemtime(__DIR__.'/css/dolidesk.css')), '', 'mod-dolidesk page-movements dolidesk-look');
 
-// Header as in the list of contacts: title, subtitle, link to the full list of Dolibarr
+// Header as in the list of contacts: title and subtitle
 print '<div class="dd-header"><div>';
 print '<h1>'.dol_escape_htmltag($title).'</h1>';
 print '<p>'.$langs->trans('DoliDeskMovementsIntro').'</p>';
-print '</div><div class="dd-actions">';
-print '<a class="dd-link-secondary" href="'.DOL_URL_ROOT.'/product/stock/movement_list.php">'.$langs->trans('DoliDeskFullList').' &rarr;</a>';
 print '</div></div>';
 
 // Filters: search (refreshed while typing), kind and period as chips, warehouse
