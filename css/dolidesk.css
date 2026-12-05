@@ -36,7 +36,11 @@ a.dd-button, button.dd-button, input.dd-button {
 	padding: 12px 18px; border-radius: 8px; font-weight: 600; font-size: 15px; font-family: inherit;
 }
 a.dd-button:hover, button.dd-button:hover { background: var(--dd-green-dark); color: #ffffff; }
+a.dd-button.dd-button-light, input.dd-button.dd-button-light { background: #ffffff; color: var(--dd-green) !important; border: 1px solid var(--dd-border2); }
+a.dd-button.dd-button-light:hover, input.dd-button.dd-button-light:hover { background: var(--dd-green-light); }
 a.dd-link-secondary { font-size: 14px; }
+.dd-back { margin: 4px 0 0; font-size: 14px; }
+.dd-back a { text-decoration: none; }
 
 /* Cards */
 .dd-card { background: #ffffff; border: 1px solid var(--dd-border); border-radius: 10px; }
@@ -80,3 +84,37 @@ table.dd-table .dd-num { font-variant-numeric: tabular-nums; white-space: nowrap
 .dd-role.dd-orange { background: #f6ecdf; color: #7a4310; }
 .dd-role.dd-green { background: #e3efe5; color: #1f4c2c; }
 .dd-role.dd-purple { background: #efe7f5; color: #57307a; }
+
+/* Card of a contact: same look of the list (header, chips, cards) */
+.dd-roles { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: -6px 0 18px; }
+.dd-roles .dd-role { font-size: 13px; padding: 5px 10px; }
+.dd-roles form { display: inline-block; margin: 0 0 0 4px; }
+a.dd-role-del { color: inherit !important; text-decoration: none; margin-left: 4px; opacity: 0.6; }
+a.dd-role-del:hover { opacity: 1; }
+select.dd-chip-select {
+	font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px dashed var(--dd-border2);
+	background: #ffffff; color: var(--dd-muted); cursor: pointer;
+}
+.dd-cols { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: flex-start; }
+.dd-main { flex: 2 1 520px; min-width: 0; }
+.dd-side { flex: 1 1 280px; min-width: 0; }
+.dd-section { padding: 6px 16px 14px; margin-bottom: 18px; }
+.dd-section .dd-table-wrap { margin: 0 -16px -14px; }
+.dd-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
+.dd-section-head h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--dd-text); }
+.dd-section-head a { font-size: 14px; text-decoration: none; }
+table.dd-fields { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.dd-fields th { width: 32%; text-align: left; font-weight: 400; color: var(--dd-muted); padding: 8px 12px 8px 0; vertical-align: top; }
+table.dd-fields td { padding: 8px 0; color: var(--dd-text); overflow-wrap: anywhere; }
+table.dd-fields tr + tr th, table.dd-fields tr + tr td { border-top: 1px solid #eef0ec; }
+table.dd-fields-edit th { vertical-align: middle; }
+table.dd-fields-edit input[type=text], table.dd-fields-edit textarea {
+	font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--dd-border2); border-radius: 8px; box-sizing: border-box; max-width: 100%;
+}
+.dd-form-actions { display: flex; gap: 10px; margin: 14px 0 4px; }
+details.dd-advanced > summary { cursor: pointer; padding: 10px 0 6px; font-size: 17px; font-weight: 700; color: var(--dd-text); }
+.dd-box { margin-bottom: 18px; overflow: hidden; }
+.dd-box-title { background: var(--dd-head); padding: 10px 14px; font-weight: 600; color: var(--dd-text2); }
+.dd-box-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid #e8ebe5; font-size: 14px; }
+.dd-box-row a { text-decoration: none; }
+.dd-box-value { white-space: nowrap; color: var(--dd-text2); text-align: right; }

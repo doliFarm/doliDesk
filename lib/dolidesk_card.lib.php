@@ -69,17 +69,16 @@ function dolideskCardLink($kind, $id, $label)
  */
 function dolideskCardBox($title, $picto, $lines)
 {
-	$out = '<div class="div-table-responsive-no-min dolidesk-box">';
-	$out .= '<table class="noborder centpercent">';
-	$out .= '<tr class="liste_titre"><th colspan="2">'.img_picto('', $picto, 'class="pictofixedwidth"').dol_escape_htmltag($title).'</th></tr>';
+	$out = '<div class="dd-card dd-box">';
+	$out .= '<div class="dd-box-title">'.img_picto('', $picto, 'class="pictofixedwidth"').dol_escape_htmltag($title).'</div>';
 	foreach ($lines as $line) {
 		$label = (empty($line['url']) ? dol_escape_htmltag($line['label']) : '<a href="'.dol_escape_htmltag($line['url']).'">'.dol_escape_htmltag($line['label']).'</a>');
-		$out .= '<tr class="oddeven"><td>'.$label.'</td><td class="right nowraponall">'.($line['value'] ?? '').'</td></tr>';
+		$out .= '<div class="dd-box-row"><span>'.$label.'</span><span class="dd-box-value">'.($line['value'] ?? '').'</span></div>';
 	}
 	if (empty($lines)) {
-		$out .= '<tr class="oddeven"><td colspan="2"><span class="opacitymedium">'.dol_escape_htmltag($GLOBALS['langs']->trans('None')).'</span></td></tr>';
+		$out .= '<div class="dd-box-row"><span class="dd-sub">'.dol_escape_htmltag($GLOBALS['langs']->trans('None')).'</span></div>';
 	}
-	$out .= '</table></div>';
+	$out .= '</div>';
 	return $out;
 }
 
@@ -214,18 +213,18 @@ function dolideskCardSharedPeople($db, $socid)
 }
 
 /**
- * Role chip of the header, with the link to remove it
+ * Role as a chip, with the colours of the list of contacts and an optional "x" to remove it
  *
  * @param	string	$label	Label
- * @param	string	$delurl	Url to remove the role ('' when it cannot be removed)
- * @param	string	$css	Class of the badge
+ * @param	string	$delurl	Url to remove the role, '' if not removable
+ * @param	string	$tone	Colour: blue, orange, green, purple or '' (grey)
  * @return	string			HTML
  */
-function dolideskCardChip($label, $delurl = '', $css = 'badge-status4')
+function dolideskCardChip($label, $delurl = '', $tone = '')
 {
-	$out = '<span class="badge '.$css.' marginrightonly dolidesk-chip">'.dol_escape_htmltag($label);
+	$out = '<span class="dd-role'.($tone !== '' ? ' dd-'.$tone : '').'">'.dol_escape_htmltag($label);
 	if ($delurl !== '') {
-		$out .= ' <a href="'.dol_escape_htmltag($delurl).'" class="dolidesk-chip-del" title="'.dol_escape_htmltag($GLOBALS['langs']->trans('Delete')).'">&times;</a>';
+		$out .= ' <a href="'.dol_escape_htmltag($delurl).'" class="dd-role-del" title="'.dol_escape_htmltag($GLOBALS['langs']->trans('Delete')).'">&times;</a>';
 	}
 	return $out.'</span>';
 }

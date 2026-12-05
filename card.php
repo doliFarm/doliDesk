@@ -290,16 +290,6 @@ $title = ($kind == 'c' ? $soc->name : $contact->getFullName($langs));
 
 llxHeader('', $title, '', '', 0, 0, array('/dolidesk/js/dolidesk.js?v='.filemtime(__DIR__.'/js/dolidesk.js')), array('/dolidesk/css/dolidesk.css?v='.filemtime(__DIR__.'/css/dolidesk.css')), '', 'mod-dolidesk page-card dolidesk-look');
 
-print '<style>
-.dolidesk-cols { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: flex-start; }
-.dolidesk-main { flex: 2 1 520px; min-width: 0; }
-.dolidesk-side { flex: 1 1 300px; min-width: 0; }
-.dolidesk-box { margin-bottom: 18px; }
-.dolidesk-chip-del { text-decoration: none; margin-left: 2px; color: inherit; opacity: .7; }
-.dolidesk-chip-del:hover { opacity: 1; }
-.dolidesk-sub { margin: 4px 0 8px; }
-details.dolidesk-advanced > summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
-</style>';
 
 // Confirmation of the data from VIES
 if ($action == 'vies') {
@@ -315,12 +305,10 @@ if ($action == 'vies') {
 	print $form->formconfirm($selfurl, $langs->trans('DoliDeskViesRefresh'), $text, 'confirm_vies', '', 'yes', 1, 0, 600);
 }
 
-$linkback = '<a href="'.dol_buildpath('/dolidesk/contacts.php', 1).'">'.img_picto('', 'back', 'class="pictofixedwidth"').$langs->trans('DoliDeskBackToContacts').'</a>';
-print load_fiche_titre(dol_escape_htmltag($title), $linkback, ($kind == 'c' ? 'company' : 'contact'));
+print '<div class="dd-back"><a href="'.dol_buildpath('/dolidesk/contacts.php', 1).'">&larr; '.$langs->trans('DoliDeskBackToContacts').'</a></div>';
 
-// Header: identification, roles, buttons
-print '<div class="fichecenter">';
-$sub = array();
+// Header: identification, buttons, roles
+$sub = array($langs->trans($kind == 'c' ? 'DoliDeskCompany' : 'DoliDeskPerson'));
 if ($kind == 'c') {
 	if ((string) $soc->tva_intra !== '') {
 		$sub[] = $langs->trans('VATIntraShort').' '.dol_escape_htmltag($soc->tva_intra);
@@ -349,17 +337,28 @@ if ($kind == 'c') {
 		$sub[] = '<span class="badge badge-status8">'.$langs->trans('Disabled').'</span>';
 	}
 }
-print '<div class="dolidesk-sub">'.implode(' &middot; ', $sub).'</div>';
-
-// Roles as chips; "+ role" adds one of the missing ones
 $token = '&token='.newToken();
+print '<div class="dd-header"><div>';
+print '<h1>'.dol_escape_htmltag($title).'</h1>';
+print '<p>'.implode(' &middot; ', $sub).'</p>';
+print '</div><div class="dd-actions">';
+print '<a class="dd-link-secondary" href="'.dol_escape_htmltag($fullurl).'">'.$langs->trans('DoliDeskFullCard').' &rarr;</a>';
+if ($kind == 'c' && $canedit && (int) $soc->client == 2) {
+	print '<a class="dd-button dd-button-light" href="'.dol_escape_htmltag($selfurl.'&action=becomecustomer'.$token).'">'.$langs->trans('DoliDeskBecomeCustomer').'</a>';
+}
+if ($canedit && $action != 'edit') {
+	print '<a class="dd-button" href="'.dol_escape_htmltag($selfurl.'&action=edit'.$token).'">'.$langs->trans('Modify').'</a>';
+}
+print '</div></div>';
+
+// Roles as chips (colours of the list of contacts); "+ role" adds one of the missing ones
 $chips = '';
 $missing = array();
 if ($kind == 'c') {
 	$flags = array('customer' => in_array((int) $soc->client, array(1, 3), true), 'prospect' => in_array((int) $soc->client, array(2, 3), true), 'supplier' => ((int) $soc->fournisseur == 1));
 	foreach (array('customer' => 'Customer', 'prospect' => 'Prospect', 'supplier' => 'Supplier') as $code => $label) {
 		if ($flags[$code]) {
-			$chips .= dolideskCardChip($langs->trans($label), ($canedit ? $selfurl.'&action=delrole&role='.$code.$token : ''), 'badge-status1');
+			$chips .= dolideskCardChip($langs->trans($label), ($canedit ? $selfurl.'&action=delrole&role='.$code.$token : ''), ($code == 'supplier' ? 'orange' : 'blue'));
 		} else {
 			$missing[$code] = $langs->trans($label);
 		}
@@ -370,7 +369,7 @@ if ($kind == 'c') {
 	$reshook = $hookmanager->executeHooks('dolideskContactRoles', $parameters, $hookroles, $action);
 	foreach ((array) $hookmanager->resArray as $def) {
 		if (is_array($def) && in_array((int) $soc->id, array_map('intval', (array) ($def['socids'] ?? array())), true)) {
-			$chips .= dolideskCardChip((string) $def['label'], '', 'badge-status6');
+			$chips .= dolideskCardChip((string) $def['label'], '', 'green');
 		}
 	}
 }
@@ -383,7 +382,8 @@ if (isModEnabled('category')) {
 		foreach ((is_array($list) ? $list : array()) as $c) {
 			$assigned[(int) $c->id] = true;
 			$canremove = ($canedit && isset($roles[(int) $c->id]) && $type == $cattype);
-			$chips .= dolideskCardChip((string) $c->label, ($canremove ? $selfurl.'&action=delrole&role='.((int) $c->id).$token : ''));
+			$tone = ($type == Categorie::TYPE_CUSTOMER ? 'purple' : ($type == Categorie::TYPE_SUPPLIER ? 'orange' : ''));
+			$chips .= dolideskCardChip((string) $c->label, ($canremove ? $selfurl.'&action=delrole&role='.((int) $c->id).$token : ''), $tone);
 		}
 	}
 	foreach ($roles as $catid => $label) {
@@ -392,13 +392,13 @@ if (isModEnabled('category')) {
 		}
 	}
 }
-print '<div class="dolidesk-roles">'.$chips;
+print '<div class="dd-roles">'.$chips;
 if ($canedit && $missing) {
 	print '<form method="GET" action="'.$_SERVER['PHP_SELF'].'" class="inline-block">';
 	print '<input type="hidden" name="'.($kind == 'c' ? 'socid' : 'id').'" value="'.((int) $object->id).'">';
 	print '<input type="hidden" name="action" value="addrole">';
 	print '<input type="hidden" name="token" value="'.newToken().'">';
-	print '<select name="role" id="dolidesk-addrole" class="flat minwidth150" onchange="if (this.value) { this.form.submit(); }">';
+	print '<select name="role" id="dolidesk-addrole" class="dd-chip-select" onchange="if (this.value) { this.form.submit(); }">';
 	print '<option value="">+ '.dol_escape_htmltag($langs->trans('DoliDeskAddRole')).'</option>';
 	foreach ($missing as $code => $label) {
 		print '<option value="'.dol_escape_htmltag((string) $code).'">'.dol_escape_htmltag($label).'</option>';
@@ -408,29 +408,18 @@ if ($canedit && $missing) {
 }
 print '</div>';
 
-// Buttons
-print '<div class="tabsAction">';
-if ($kind == 'c' && $canedit && (int) $soc->client == 2) {
-	print dolGetButtonAction('', $langs->trans('DoliDeskBecomeCustomer'), 'default', $selfurl.'&action=becomecustomer'.$token, '', true);
-}
-if ($canedit && $action != 'edit') {
-	print dolGetButtonAction('', $langs->trans('Modify'), 'default', $selfurl.'&action=edit'.$token, '', true);
-}
-print dolGetButtonAction('', $langs->trans('DoliDeskFullCard').' &rarr;', 'default', $fullurl, '', true);
-print '</div>';
-print '</div>';
-
-print '<div class="dolidesk-cols">';
-print '<div class="dolidesk-main">';
+print '<div class="dd-cols">';
+print '<div class="dd-main">';
 
 // Contact details, read or short edit form
-print load_fiche_titre($langs->trans('DoliDeskContactDetails'), '', '');
+print '<div class="dd-card dd-section">';
+print '<div class="dd-section-head"><h2>'.$langs->trans('DoliDeskContactDetails').'</h2></div>';
 if ($action == 'edit' && $canedit) {
 	print '<form method="POST" action="'.$_SERVER['PHP_SELF'].'">';
 	print '<input type="hidden" name="token" value="'.newToken().'">';
 	print '<input type="hidden" name="action" value="update">';
 	print '<input type="hidden" name="'.($kind == 'c' ? 'socid' : 'id').'" value="'.((int) $object->id).'">';
-	print '<table class="border centpercent tableforfieldedit">';
+	print '<table class="dd-fields dd-fields-edit">';
 	if ($kind == 'c') {
 		print '<tr><td class="titlefieldcreate"><label for="address">'.$langs->trans('Address').'</label></td><td><textarea name="address" id="address" class="quatrevingtpercent" rows="2">'.dol_escape_htmltag((string) $soc->address).'</textarea></td></tr>';
 		print '<tr><td class="titlefieldcreate"><label for="zip">'.$langs->trans('Zip').' / '.$langs->trans('Town').'</label></td><td>';
@@ -451,16 +440,16 @@ if ($action == 'edit' && $canedit) {
 		print dolideskFormRow($langs->trans('PhoneMobile'), 'phone_mobile', (string) $contact->phone_mobile);
 	}
 	print '</table>';
-	print '<div class="center margintoponly">';
-	print '<input type="submit" class="button button-save" value="'.dol_escape_htmltag($langs->trans('Save')).'"> ';
-	print '<input type="submit" class="button button-cancel" name="cancel" value="'.dol_escape_htmltag($langs->trans('Cancel')).'">';
+	print '<div class="dd-form-actions">';
+	print '<input type="submit" class="dd-button" value="'.dol_escape_htmltag($langs->trans('Save')).'">';
+	print '<input type="submit" class="dd-button dd-button-light" name="cancel" value="'.dol_escape_htmltag($langs->trans('Cancel')).'">';
 	print '</div>';
-	print '<div class="opacitymedium small">'.$langs->trans('DoliDeskEditHelp').'</div>';
+	print '<div class="dd-note">'.$langs->trans('DoliDeskEditHelp').'</div>';
 	print '</form>';
 } else {
-	print '<table class="border centpercent tableforfield">';
+	print '<table class="dd-fields">';
 	$row = function ($label, $value) {
-		return '<tr><td class="titlefield">'.$label.'</td><td>'.($value !== '' ? $value : '<span class="opacitymedium">&mdash;</span>').'</td></tr>';
+		return '<tr><th>'.$label.'</th><td>'.($value !== '' ? $value : '<span class="dd-sub">&mdash;</span>').'</td></tr>';
 	};
 	if ($kind == 'c') {
 		$address = dol_format_address($soc, 1, ', ', $langs);
@@ -488,9 +477,10 @@ if ($action == 'edit' && $canedit) {
 		if ($canedit) {
 			$note .= ' <a href="'.dol_escape_htmltag($selfurl.'&action=vies'.$token).'">'.$langs->trans('DoliDeskViesRefresh').'</a>';
 		}
-		print '<div class="opacitymedium small margintoponly">'.$note.'</div>';
+		print '<div class="dd-note">'.$note.'</div>';
 	}
 }
+print '</div>';
 
 // Contact people of the company
 if ($kind == 'c') {
@@ -498,8 +488,8 @@ if ($kind == 'c') {
 	if ($user->hasRight('societe', 'contact', 'creer')) {
 		$addref = '<a href="'.dol_escape_htmltag(dol_buildpath('/dolidesk/newcontact.php', 1).'?kind=person&socid='.((int) $soc->id).'&backtopage='.urlencode($selfurl)).'">'.img_picto('', 'add', 'class="pictofixedwidth"').$langs->trans('DoliDeskAddReferent').'</a>';
 	}
-	print '<br>';
-	print load_fiche_titre($langs->trans('DoliDeskReferents'), $addref, '');
+	print '<div class="dd-card dd-section">';
+	print '<div class="dd-section-head"><h2>'.$langs->trans('DoliDeskReferents').'</h2>'.$addref.'</div>';
 	$people = array();
 	$sql = "SELECT p.rowid, p.firstname, p.lastname, p.poste, p.email, p.phone, p.phone_mobile, p.priv, p.fk_user_creat FROM ".$db->prefix()."socpeople as p";
 	$sql .= " WHERE p.fk_soc = ".((int) $soc->id)." AND p.statut = 1 AND (p.priv = 0 OR p.fk_user_creat = ".((int) $user->id).")";
@@ -515,13 +505,14 @@ if ($kind == 'c') {
 		$ids[] = (int) $p->rowid;
 	}
 	$others = dolideskCardOtherCompanies($db, $ids, (int) $soc->id);
-	print '<div class="div-table-responsive-no-min">';
-	print '<table class="noborder centpercent">';
-	print '<tr class="liste_titre"><th>'.$langs->trans('DoliDeskPerson').'</th><th>'.$langs->trans('PostOrFunction').'</th><th>'.$langs->trans('DoliDeskContactDetails').'</th><th>'.$langs->trans('DoliDeskAlsoIn').'</th></tr>';
+	print '<div class="dd-table-wrap">';
+	print '<table class="dd-table">';
+	print '<colgroup><col style="width: 28%"><col style="width: 22%"><col style="width: 28%"><col style="width: 22%"></colgroup>';
+	print '<thead><tr><th>'.$langs->trans('DoliDeskPerson').'</th><th>'.$langs->trans('PostOrFunction').'</th><th>'.$langs->trans('DoliDeskContactDetails').'</th><th>'.$langs->trans('DoliDeskAlsoIn').'</th></tr></thead><tbody>';
 	foreach (array_merge($people, $shared) as $p) {
-		print '<tr class="oddeven">';
-		print '<td class="tdoverflowmax200">'.dolideskCardLink('p', (int) $p->rowid, trim($p->firstname.' '.$p->lastname)).'</td>';
-		print '<td class="tdoverflowmax150">'.dol_escape_htmltag((string) $p->poste).'</td>';
+		print '<tr>';
+		print '<td><a class="dd-name" href="'.dol_escape_htmltag(dolideskCardUrl('p', (int) $p->rowid)).'">'.dol_escape_htmltag(trim($p->firstname.' '.$p->lastname)).'</a></td>';
+		print '<td>'.dol_escape_htmltag((string) $p->poste).'</td>';
 		$det = array();
 		if ((string) $p->email !== '') {
 			$det[] = dol_print_email($p->email, (int) $p->rowid, (int) $soc->id, 1);
@@ -530,7 +521,7 @@ if ($kind == 'c') {
 		if ($phone !== '') {
 			$det[] = dol_print_phone($phone, $soc->country_code, (int) $p->rowid, (int) $soc->id, 'AC_TEL');
 		}
-		print '<td class="tdoverflowmax250">'.implode(' ', $det).'</td>';
+		print '<td>'.($det ? implode('<br>', $det) : '<span class="dd-sub">&mdash;</span>').'</td>';
 		$also = array();
 		if ((string) $p->socname !== '') {
 			$also[] = dol_escape_htmltag($p->socname);
@@ -538,13 +529,14 @@ if ($kind == 'c') {
 		foreach ($others[(int) $p->rowid] ?? array() as $o) {
 			$also[] = dolideskCardLink('c', $o['id'], $o['name']);
 		}
-		print '<td class="tdoverflowmax250">'.implode(', ', $also).'</td>';
+		print '<td>'.($also ? implode(', ', $also) : '<span class="dd-sub">&mdash;</span>').'</td>';
 		print '</tr>';
 	}
 	if (empty($people) && empty($shared)) {
-		print '<tr class="oddeven"><td colspan="4"><span class="opacitymedium">'.$langs->trans('DoliDeskNoReferent').'</span></td></tr>';
+		print '<tr><td colspan="4"><span class="dd-sub">'.$langs->trans('DoliDeskNoReferent').'</span></td></tr>';
 	}
-	print '</table>';
+	print '</tbody></table>';
+	print '</div>';
 	print '</div>';
 
 	// Advanced administrative data, read only
@@ -580,22 +572,21 @@ if ($kind == 'c') {
 			$adv[$langs->trans('SupplierAccountancyCode')] = dol_escape_htmltag((string) $soc->code_compta_fournisseur);
 		}
 	}
-	print '<br>';
-	print '<details class="dolidesk-advanced">';
+	print '<details class="dd-card dd-section dd-advanced">';
 	print '<summary>'.$langs->trans('DoliDeskAdvancedData').'</summary>';
-	print '<table class="border centpercent tableforfield">';
+	print '<table class="dd-fields">';
 	foreach ($adv as $label => $value) {
-		print '<tr><td class="titlefield">'.$label.'</td><td>'.$value.'</td></tr>';
+		print '<tr><th>'.$label.'</th><td>'.$value.'</td></tr>';
 	}
 	print '</table>';
-	print '<div class="opacitymedium small margintoponly">'.$langs->trans('DoliDeskAdvancedHelp', '<a href="'.dol_escape_htmltag($fullurl.'&action=edit').'">'.$langs->trans('DoliDeskFullCard').'</a>').'</div>';
+	print '<div class="dd-note">'.$langs->trans('DoliDeskAdvancedHelp', '<a href="'.dol_escape_htmltag($fullurl.'&action=edit').'">'.$langs->trans('DoliDeskFullCard').'</a>').'</div>';
 	print '</details>';
 }
 
 print '</div>';
 
 // Side column: boxes of the other modules, commercial, other companies of a person, last events
-print '<div class="dolidesk-side">';
+print '<div class="dd-side">';
 $boxes = array();
 $parameters = array('socid' => ($kind == 'c' ? (int) $soc->id : 0), 'contactid' => ($kind == 'p' ? (int) $contact->id : 0));
 $reshook = $hookmanager->executeHooks('dolideskContactCardBoxes', $parameters, $object, $action);
