@@ -1,8 +1,8 @@
 # CHANGELOG DOLIDESK FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
 ## 0.1.0 (in development)
-- Top menu "Logistics" (simple names): stays "Logistics" also with the Services module enabled, without " | Services" (hook on the header of every page, context main). Left menu of Logistics: "Orders to ship" and "Shipments" after a separator. Requires the reactivation of doliDesk (new hook context).
 
+- Top menu "Logistics" (simple names): stays "Logistics" also with the Services module enabled, without " | Services" (hook on the header of every page, context main). Left menu of Logistics: "Orders to ship" and "Shipments" after a separator. Requires the reactivation of doliDesk (new hook context).
 - Colours (setup): palettes Green (default), Ochre and Earth for buttons, links, chips, headers of the tables and titles of the boxes on the pages of doliDesk and of the doliFarm suite (`css/dolidesk_palette.css.php`, loaded on all the pages, sets only the colour variables; without doliDesk the suite stays green). Option "Top bar in the colour of the palette" (theme setting THEME_ELDY_TOPMENU_BACK1, for all of Dolibarr), off by default; turning it off gives back the colour of before. Fix: the default of the option "Simple card" was not created at the activation (two constants with the same index). Requires the reactivation of doliDesk.
 - Skeleton of the module: descriptor, setup page with the status of the standard modules used and of the modules of the doliFarm suite, about page from the README.
 - Third parties: button "Fill from VAT number" next to the VAT number in the card (VIES REST service of the European Commission, called only when the user presses the button): name, address, zip, town and province fill the empty fields.
