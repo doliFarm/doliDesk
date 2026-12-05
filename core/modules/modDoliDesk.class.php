@@ -182,7 +182,8 @@ class modDoliDesk extends DolibarrModules
 			'target' => '',
 			'user' => 0,
 		);
-		// Filters of the list (10-19; other modules add theirs here, e.g. doliFarm 12-13), then the actions (20+)
+		// "Add contact" first (1), then the filters of the list (10-19; other modules add theirs here, e.g. doliFarm 12-13),
+		// then "To complete" (21)
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=companies,fk_leftmenu=dolidesk_contacts',
 			'type' => 'left',
@@ -219,7 +220,7 @@ class modDoliDesk extends DolibarrModules
 			'leftmenu' => 'dolidesk_contacts_new',
 			'url' => '/dolidesk/newcontact.php',
 			'langs' => 'dolidesk@dolidesk',
-			'position' => 20,
+			'position' => 1,
 			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("societe")',
 			'perms' => '$user->hasRight("societe", "creer") || $user->hasRight("societe", "contact", "creer")',
 			'target' => '',
@@ -236,34 +237,6 @@ class modDoliDesk extends DolibarrModules
 			'position' => 21,
 			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("societe")',
 			'perms' => $permcontacts,
-			'target' => '',
-			'user' => 0,
-		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=companies,fk_leftmenu=dolidesk_contacts',
-			'type' => 'left',
-			'titre' => 'DoliDeskDuplicates',
-			'mainmenu' => 'companies',
-			'leftmenu' => 'dolidesk_contacts_duplicates',
-			'url' => '/dolidesk/contacts.php?search_issue=duplicate',
-			'langs' => 'dolidesk@dolidesk',
-			'position' => 22,
-			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("societe")',
-			'perms' => $permcontacts,
-			'target' => '',
-			'user' => 0,
-		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=companies,fk_leftmenu=dolidesk_contacts',
-			'type' => 'left',
-			'titre' => 'DoliDeskMenuImportExport',
-			'mainmenu' => 'companies',
-			'leftmenu' => 'dolidesk_contacts_impexp',
-			'url' => '/imports/index.php?leftmenu=import&mainmenu=tools',
-			'langs' => 'dolidesk@dolidesk',
-			'position' => 23,
-			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("societe") && isModEnabled("import")',
-			'perms' => '$user->hasRight("import", "run")',
 			'target' => '',
 			'user' => 0,
 		);

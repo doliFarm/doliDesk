@@ -200,10 +200,11 @@ class ActionsDoliDesk extends CommonHookActions
 	}
 
 	/**
-	 * Left menu of the area of the third parties: the blocks "Third party" and "Contacts/addresses" of Dolibarr are hidden
-	 * (option DOLIDESK_HIDE_CORE_CONTACT_MENU, on by default). Their titles opened again the home of the area, and their
-	 * entries are on the list of contacts of doliDesk (type companies/people, roles, add contact). The other entries of
-	 * Dolibarr do not change; with doliDesk off the menu is the one of Dolibarr.
+	 * Left menu of the area of the third parties: the entries under "List of contacts" get an icon (also the ones added by
+	 * other modules, e.g. doliFarm), with a small indent; the blocks "Third party" and "Contacts/addresses" of Dolibarr
+	 * are hidden (option DOLIDESK_HIDE_CORE_CONTACT_MENU, on by default): their titles opened again the home of the area,
+	 * and their entries are on the list of contacts of doliDesk. The other entries of Dolibarr do not change; with doliDesk
+	 * off the menu is the one of Dolibarr.
 	 *
 	 * @param	array<string,mixed>				$parameters		Hook metadatas, with 'mainmenu'
 	 * @param	array<int,array<string,mixed>>	$object			Entries of the left menu
@@ -214,23 +215,37 @@ class ActionsDoliDesk extends CommonHookActions
 	public function menuLeftMenuItems($parameters, &$object, &$action, $hookmanager)
 	{
 		$this->results = array();	// With 0, Dolibarr would add the results of a previous hook as a menu entry
-		if (($parameters['mainmenu'] ?? '') !== 'companies' || !is_array($object) || getDolGlobalString('DOLIDESK_HIDE_CORE_CONTACT_MENU', '1') !== '1') {
+		if (($parameters['mainmenu'] ?? '') !== 'companies' || !is_array($object)) {
 			return 0;
 		}
+		$icons = array(
+			'dolidesk_contacts_new' => 'fa-plus-circle',
+			'dolidesk_contacts_people' => 'fa-user',
+			'dolidesk_contacts_companies' => 'fa-building',
+			'dolifarm_contacts_managed' => 'fa-tractor',
+			'dolifarm_contacts_contractor' => 'fa-handshake',
+			'dolidesk_contacts_tocomplete' => 'fa-exclamation-circle',
+		);
+		$hide = (getDolGlobalString('DOLIDESK_HIDE_CORE_CONTACT_MENU', '1') === '1');
 		$out = array();
 		$skip = false;
-		$found = false;
+		$changed = false;
 		foreach ($object as $entry) {
-			$level = (int) ($entry['level'] ?? 0);
-			if ($level == 0) {
-				$skip = (in_array($entry['leftmenu'] ?? '', array('thirdparties', 'contacts'), true) && strpos((string) ($entry['url'] ?? ''), '/societe/index.php') !== false);
-				$found = $found || $skip;
+			$leftmenu = (string) ($entry['leftmenu'] ?? '');
+			if ((int) ($entry['level'] ?? 0) == 0) {
+				$skip = ($hide && in_array($leftmenu, array('thirdparties', 'contacts'), true) && strpos((string) ($entry['url'] ?? ''), '/societe/index.php') !== false);
 			}
-			if (!$skip) {
-				$out[] = $entry;
+			if ($skip) {
+				$changed = true;
+				continue;
 			}
+			if ((int) ($entry['level'] ?? 0) > 0 && (strpos($leftmenu, 'dolidesk_contacts_') === 0 || strpos($leftmenu, 'dolifarm_contacts_') === 0) && strpos((string) $entry['titre'], '<i class="fas') !== 0) {
+				$entry['titre'] = '<i class="fas '.($icons[$leftmenu] ?? 'fa-filter').' paddingright pictofixedwidth opacitymedium marginleftonly" aria-hidden="true"></i>'.$entry['titre'];
+				$changed = true;
+			}
+			$out[] = $entry;
 		}
-		if (!$found) {
+		if (!$changed) {
 			return 0;
 		}
 		$this->results = $out;

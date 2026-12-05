@@ -130,7 +130,6 @@ DoliDeskRolePublicBody = Ente pubblico
 
 # Simple menu
 DoliDeskMenuContactList = Elenco contatti
-DoliDeskMenuImportExport = Importa / esporta
 
 # Simple card (phase 5)
 DoliDeskSimpleCard = Scheda semplice dei contatti

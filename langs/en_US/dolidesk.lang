@@ -130,7 +130,6 @@ DoliDeskRolePublicBody = Public body
 
 # Simple menu
 DoliDeskMenuContactList = Contact list
-DoliDeskMenuImportExport = Import / export
 
 # Simple card (phase 5)
 DoliDeskSimpleCard = Simple card of the contacts
