@@ -6,7 +6,8 @@
  * (at your option) any later version.
  *
  * Look of the pages of doliDesk with the class "dolidesk-look" on the body: green palette, cards with round corners,
- * filters as chips, left menu as a flat list. Loaded only by the pages of doliDesk; the pages of Dolibarr do not change.
+ * filters as chips. Loaded only by the pages of doliDesk; the pages of Dolibarr and the left menu do not change. The
+ * colour of the background is the one of the theme of Dolibarr (Setup > Display), the same on every page.
  */
 
 body.dolidesk-look {
@@ -22,36 +23,8 @@ body.dolidesk-look {
 	--dd-head: #f0f3ee;
 	--dd-warn: #8a4b0b;
 }
-body.dolidesk-look #id-right { background: var(--dd-bg); }
 body.dolidesk-look #id-right a:not(.butAction):not(.butActionRefused):not(.dd-button):not(.dd-chip) { color: var(--dd-green); }
 body.dolidesk-look #id-right a:not(.dd-button):not(.dd-chip):hover { color: var(--dd-green-dark); }
-
-/* Left menu: flat list, current entry in a green pill, "Full view of Dolibarr" as a small heading */
-body.dolidesk-look #id-left { background: #ffffff; border-right: 1px solid var(--dd-border); }
-body.dolidesk-look #id-left .blockvmenusearch { display: none; }
-body.dolidesk-look #id-left .blockvmenu { border: 0; background: transparent; box-shadow: none; padding: 4px 16px; }
-body.dolidesk-look #id-left .blockvmenu .menu_top,
-body.dolidesk-look #id-left .blockvmenu .menu_end,
-body.dolidesk-look #id-left .blockvmenu br,
-body.dolidesk-look #id-left .blockvmenuend { display: none; }
-body.dolidesk-look #id-left .blockvmenu .pictofixedwidth,
-body.dolidesk-look #id-left .blockvmenu .paddingright.fas,
-body.dolidesk-look #id-left .blockvmenu span.fa { display: none; }
-body.dolidesk-look #id-left .blockvmenu .menu_titre,
-body.dolidesk-look #id-left .blockvmenu .menu_contenu { padding: 0; margin: 0; }
-body.dolidesk-look #id-left .blockvmenu a.vmenu,
-body.dolidesk-look #id-left .blockvmenu a.vsmenu {
-	display: block; padding: 8px 10px; margin: 2px 0; border-radius: 6px;
-	font-size: 14px; font-weight: 400; color: var(--dd-text2); text-decoration: none;
-}
-body.dolidesk-look #id-left .blockvmenu a.vmenu:hover,
-body.dolidesk-look #id-left .blockvmenu a.vsmenu:hover { background: var(--dd-head); }
-body.dolidesk-look #id-left .blockvmenu a.dd-active { background: var(--dd-green-light); color: var(--dd-green-dark); font-weight: 600; }
-body.dolidesk-look #id-left .blockvmenulast { border-top: 1px solid #e3e7e0; margin-top: 12px; padding-top: 8px; }
-body.dolidesk-look #id-left .blockvmenulast .menu_titre a.vmenu {
-	font-size: 12px; color: var(--dd-muted); text-transform: uppercase; letter-spacing: 0.6px; padding: 4px 10px;
-}
-body.dolidesk-look #id-left .blockvmenulast a.vsmenu { font-size: 13px; color: var(--dd-muted); padding: 6px 10px; }
 
 /* Header of a page: title, subtitle, main button */
 .dd-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 18px; }

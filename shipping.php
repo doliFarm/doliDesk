@@ -66,6 +66,11 @@ dol_include_once('/dolidesk/lib/dolidesk_stock.lib.php');
  * @var User $user
  */
 
+// Pages of doliDesk: only with the module on
+if (!isModEnabled('dolidesk')) {
+	accessforbidden('Module not enabled');
+}
+
 $langs->loadLangs(array('orders', 'sendings', 'companies', 'dolidesk@dolidesk'));
 
 if (!isModEnabled('order') || !isModEnabled('shipping') || !$user->hasRight('commande', 'lire') || !$user->hasRight('expedition', 'lire')) {

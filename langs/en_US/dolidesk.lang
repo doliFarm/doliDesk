@@ -97,7 +97,6 @@ DoliDeskAllRoles = All roles
 DoliDeskAllSales = All sales representatives
 DoliDeskAllData = All data
 DoliDeskIncludeClosed = Also closed or inactive
-DoliDeskContactsNote = The name opens the simple card; from there "Full card of Dolibarr" for the other data. The roles are the flags customer, prospect and supplier and the tags/categories. "Possible duplicate": same VAT number, same tax code or same name; for people same email or same first and last name.
 
 # Add contact (phase 4)
 DoliDeskAddContact = Add contact
@@ -132,12 +131,6 @@ DoliDeskRolePublicBody = Public body
 # Simple menu
 DoliDeskMenuContactList = Contact list
 DoliDeskMenuImportExport = Import / export
-DoliDeskMenuFullView = Full view of Dolibarr
-DoliDeskMenuAllThirdParties = Third parties (all lists)
-DoliDeskMenuPeople = People and addresses
-DoliDeskMenuTagsRoles = Tags (roles)
-DoliDeskSimpleMenu = Simple menu of the contacts
-DoliDeskSimpleMenuHelp = Left menu of the area Contacts like the simple pages: list, add contact, to complete, possible duplicates; the entries of Dolibarr stay in "Full view of Dolibarr". The top menu Contacts opens the one list.
 
 # Simple card (phase 5)
 DoliDeskSimpleCard = Simple card of the contacts

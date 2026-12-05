@@ -68,6 +68,11 @@ dol_include_once('/dolidesk/lib/dolidesk_product.lib.php');
  * @var User $user
  */
 
+// Pages of doliDesk: only with the module on
+if (!isModEnabled('dolidesk')) {
+	accessforbidden('Module not enabled');
+}
+
 $langs->loadLangs(array('products', 'stocks', 'productbatch', 'other', 'errors', 'dolidesk@dolidesk'));
 
 $typologies = dolideskTypologies();

@@ -97,7 +97,6 @@ DoliDeskAllRoles = Tutti i ruoli
 DoliDeskAllSales = Tutti i commerciali
 DoliDeskAllData = Tutti i dati
 DoliDeskIncludeClosed = Anche chiusi o inattivi
-DoliDeskContactsNote = Il nome apre la scheda semplice; da lì "Scheda completa Dolibarr" per gli altri dati. I ruoli sono i flag cliente, potenziale e fornitore e i tag/categorie. "Possibile duplicato": stessa P.IVA, stesso codice fiscale o stesso nome; per le persone stessa email o stesso nome e cognome.
 
 # Add contact (phase 4)
 DoliDeskAddContact = Aggiungi contatto
@@ -132,12 +131,6 @@ DoliDeskRolePublicBody = Ente pubblico
 # Simple menu
 DoliDeskMenuContactList = Elenco contatti
 DoliDeskMenuImportExport = Importa / esporta
-DoliDeskMenuFullView = Vista completa Dolibarr
-DoliDeskMenuAllThirdParties = Terzi (tutte le liste)
-DoliDeskMenuPeople = Persone e indirizzi
-DoliDeskMenuTagsRoles = Categorie (ruoli)
-DoliDeskSimpleMenu = Menu semplice dei contatti
-DoliDeskSimpleMenuHelp = Menu laterale dell'area Contatti come le pagine semplici: elenco, aggiungi contatto, da completare, possibili duplicati; le voci di Dolibarr restano in "Vista completa Dolibarr". Il menu superiore Contatti apre l'elenco unico.
 
 # Simple card (phase 5)
 DoliDeskSimpleCard = Scheda semplice dei contatti

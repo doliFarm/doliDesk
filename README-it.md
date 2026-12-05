@@ -16,7 +16,7 @@ Già disponibili:
 
 - **Contatti in un solo elenco**: aziende, enti e persone con una ricerca unica, filtri per ruolo (cliente, potenziale, fornitore, tag), commerciale e comune, i dati da completare e i possibili duplicati, esportazione CSV.
 
-- **Menu semplice**: il menu laterale dell'area Contatti comincia con le pagine semplici; tutte le voci di Dolibarr restano in "Vista completa Dolibarr". Si spegne nelle impostazioni.
+- **Menu di sinistra**: le voci di doliDesk ("Elenco contatti", da completare, duplicati, importa/esporta) si aggiungono in cima al menu di sinistra standard di Dolibarr, le cui voci non cambiano.
 - **Prodotti per tipologia**: creazione guidata che chiede che cos'è il prodotto e mostra solo i campi pertinenti; i campi avanzati della scheda di Dolibarr ripiegati.
 - **Scorte e lotti**: una pagina con le viste per lotto, prodotto e magazzino, scadenze, origine dei lotti e contatori di ciò che richiede attenzione; movimenti manuali con causale obbligatoria; elenco degli ordini da spedire.
 - **Scheda semplice**: una pagina corta per azienda o persona con ruoli, recapiti, referenti, riquadri commerciali e ultime attività; la scheda completa di Dolibarr è a un clic. Gli altri moduli possono aggiungere i loro riquadri.

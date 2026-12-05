@@ -73,6 +73,11 @@ require_once DOL_DOCUMENT_ROOT.'/core/class/extrafields.class.php';
  * @var User $user
  */
 
+// Pages of doliDesk: only with the module on
+if (!isModEnabled('dolidesk')) {
+	accessforbidden('Module not enabled');
+}
+
 $langs->loadLangs(array('products', 'stocks', 'productbatch', 'dolidesk@dolidesk'));
 
 if (!isModEnabled('stock') || !$user->hasRight('stock', 'lire')) {

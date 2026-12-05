@@ -72,6 +72,11 @@ dol_include_once('/dolidesk/lib/dolidesk_vies.lib.php');
  * @var User $user
  */
 
+// Pages of doliDesk: only with the module on
+if (!isModEnabled('dolidesk')) {
+	accessforbidden('Module not enabled');
+}
+
 $langs->loadLangs(array('companies', 'categories', 'errors', 'dolidesk@dolidesk'));
 
 $cancompany = $user->hasRight('societe', 'creer');

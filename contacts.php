@@ -67,6 +67,11 @@ dol_include_once('/dolidesk/lib/dolidesk_card.lib.php');
  * @var User $user
  */
 
+// Pages of doliDesk: only with the module on
+if (!isModEnabled('dolidesk')) {
+	accessforbidden('Module not enabled');
+}
+
 $langs->loadLangs(array('companies', 'commercial', 'categories', 'dolidesk@dolidesk'));
 
 // Parameters
@@ -385,8 +390,6 @@ if ($nbtotal > $limit) {
 	print_barre_liste('', $page, $_SERVER['PHP_SELF'], '&sortfield='.urlencode($sortfield).'&sortorder='.urlencode($sortorder).$param, $sortfield, $sortorder, '', count($rows), $nbtotal, '', 0, '', '', $limit, 1, 0, 1);
 	print '</div>';
 }
-
-print '<p class="dd-note">'.$langs->trans('DoliDeskContactsNote').'</p>';
 
 llxFooter();
 $db->close();

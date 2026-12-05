@@ -5,22 +5,13 @@
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * Pages of doliDesk with the class "dolidesk-look": the entry of the left menu of the current page is shown as active
- * (same page and same filter "search_issue"); the chips of the filters set their hidden field and send the form.
+ * Pages of doliDesk with the class "dolidesk-look": the chips of the filters set their hidden field and send the form;
+ * "+ ..." shows the other filters.
  */
 jQuery(function ($) {
 	if (!$('body').hasClass('dolidesk-look')) {
 		return;
 	}
-	var here = new URL(window.location.href);
-	var issue = here.searchParams.get('search_issue') || '';
-	$('#id-left .blockvmenufirst a.vmenu, #id-left .blockvmenufirst a.vsmenu').each(function () {
-		var url = new URL(this.href, window.location.href);
-		if (url.pathname === here.pathname && (url.searchParams.get('search_issue') || '') === issue) {
-			$(this).addClass('dd-active');
-		}
-	});
-
 	// Chips: one value per group (a second click on the chip that is on removes the filter)
 	$(document).on('click', 'button.dd-chip[data-field]', function (e) {
 		e.preventDefault();

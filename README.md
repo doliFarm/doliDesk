@@ -16,7 +16,7 @@ Available now:
 
 - **Contacts in one list**: companies, organisations and people with one search box, filters by role (customer, prospect, supplier, tags), sales representative and town, the data still to complete and the possible duplicates, export CSV.
 
-- **Simple menu**: the left menu of the area Contacts starts with the simple pages; all the entries of Dolibarr stay in "Full view of Dolibarr". It can be turned off in the setup.
+- **Left menu**: the entries of doliDesk ("List of contacts", to complete, duplicates, import/export) are added at the top of the standard left menu of Dolibarr, whose entries do not change.
 - **Products by typology**: a guided creation that asks what the product is and shows only the fields that fit it; the advanced fields of the card of Dolibarr folded.
 - **Stock and lots**: one page with views by lot, product and warehouse, expiries, origins of the lots and counters of what needs attention; manual movements with a mandatory reason; a list of the orders to ship.
 - **Simple card**: one short page per company or person with roles, contact details, contact people, commercial boxes and the last events; the full card of Dolibarr is one click away. Other modules can add their boxes.

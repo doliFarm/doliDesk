@@ -100,8 +100,6 @@ class modDoliDesk extends DolibarrModules
 				'productcard',		// Card of a product: advanced fields folded according to the typology
 				'stockproductcard',	// Stock of a product: reason of the manual corrections and transfers
 				'stockmovementlist',	// List of the movements: reason of the manual corrections and transfers
-				'leftblock',		// Left menu of the area of the third parties: simple pages first (menuLeftMenuItems)
-				'main',				// Top menu "Contacts": the one list of contacts instead of the area of Dolibarr (llxHeader)
 			),
 			'moduleforexternal' => 0,
 			'websitetemplates' => 0,
@@ -136,7 +134,6 @@ class modDoliDesk extends DolibarrModules
 		$this->const = array(
 			1 => array('DOLIDESK_SIMPLE_NAMES', 'chaine', '1', 'Simple names of the areas: Contacts, People, Logistics', 0, 'current', 0),
 			2 => array('DOLIDESK_FIX_TRANSLATIONS', 'chaine', '1', 'Translations of stock, shipments and lots completed', 0, 'current', 0),
-			3 => array('DOLIDESK_SIMPLE_MENU', 'chaine', '1', 'Simple left menu of the area of the third parties', 0, 'current', 0),
 			4 => array('DOLIDESK_SIMPLE_CARD', 'chaine', '1', 'Simple card of the contacts', 0, 'current', 0),
 			5 => array('DOLIDESK_STOCK_REASON', 'chaine', '1', 'Reason mandatory for the manual movements of stock', 0, 'current', 0),
 			6 => array('DOLIDESK_LOT_EXPIRY_DAYS', 'chaine', '30', 'Days before the expiry of a lot to show it as expiring', 0, 'current', 0),
@@ -171,7 +168,7 @@ class modDoliDesk extends DolibarrModules
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=companies',
 			'type' => 'left',
-			'titre' => 'DoliDeskContacts',
+			'titre' => 'DoliDeskMenuContactList',
 			'prefix' => img_picto('', 'contact', 'class="paddingright pictofixedwidth valignmiddle"'),
 			'mainmenu' => 'companies',
 			'leftmenu' => 'dolidesk_contacts',
@@ -222,6 +219,20 @@ class modDoliDesk extends DolibarrModules
 			'position' => 2,
 			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("societe")',
 			'perms' => $permcontacts,
+			'target' => '',
+			'user' => 0,
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=companies,fk_leftmenu=dolidesk_contacts',
+			'type' => 'left',
+			'titre' => 'DoliDeskMenuImportExport',
+			'mainmenu' => 'companies',
+			'leftmenu' => 'dolidesk_contacts_impexp',
+			'url' => '/imports/index.php?leftmenu=import&mainmenu=tools',
+			'langs' => 'dolidesk@dolidesk',
+			'position' => 3,
+			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("societe") && isModEnabled("import")',
+			'perms' => '$user->hasRight("import", "run")',
 			'target' => '',
 			'user' => 0,
 		);
