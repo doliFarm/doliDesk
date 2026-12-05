@@ -113,8 +113,9 @@ class ActionsDoliDesk extends CommonHookActions
 	}
 
 	/**
-	 * Footer of the pages of the stock of a product and of the list of movements: the field "Reason" in the forms of
-	 * correction and transfer of Dolibarr
+	 * Footer of the pages:
+	 * - stock of a product and list of movements: the field "Reason" in the forms of correction and transfer of Dolibarr;
+	 * - card of a product (create, edit): the advanced fields folded according to the typology.
 	 *
 	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'context'
 	 * @param	mixed				$object			Not used
@@ -126,7 +127,17 @@ class ActionsDoliDesk extends CommonHookActions
 	{
 		global $langs;
 
-		if (!array_intersect(array('stockproductcard', 'stockmovementlist'), explode(':', (string) ($parameters['context'] ?? ''))) || !in_array((string) $action, array('correction', 'transfert'), true)) {
+		$contexts = explode(':', (string) ($parameters['context'] ?? ''));
+		// Card of a product, create and edit: advanced fields and fields that do not fit the typology folded
+		if (in_array('productcard', $contexts, true) && in_array((string) $action, array('create', 'edit'), true)) {
+			dol_include_once('/dolidesk/lib/dolidesk_product.lib.php');
+			if (dolideskSimpleProductOn()) {
+				$langs->load('dolidesk@dolidesk');
+				print dolideskProductFoldScript($langs, dolideskTypologyFoldFields($this->db));
+			}
+			return 0;
+		}
+		if (!array_intersect(array('stockproductcard', 'stockmovementlist'), $contexts) || !in_array((string) $action, array('correction', 'transfert'), true)) {
 			return 0;
 		}
 		dol_include_once('/dolidesk/lib/dolidesk_stock.lib.php');

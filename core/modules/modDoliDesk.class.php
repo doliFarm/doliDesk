@@ -97,6 +97,7 @@ class modDoliDesk extends DolibarrModules
 			'hooks' => array(
 				'thirdpartycard',	// Card of a third party: fill from the VAT number (VIES), SDI code in capitals; button "Simple view"
 				'contactcard',		// Card of a contact: button "Simple view"
+				'productcard',		// Card of a product: advanced fields folded according to the typology
 				'stockproductcard',	// Stock of a product: reason of the manual corrections and transfers
 				'stockmovementlist',	// List of the movements: reason of the manual corrections and transfers
 				'leftblock',		// Left menu of the area of the third parties: simple pages first (menuLeftMenuItems)
@@ -139,6 +140,7 @@ class modDoliDesk extends DolibarrModules
 			4 => array('DOLIDESK_SIMPLE_CARD', 'chaine', '1', 'Simple card of the contacts', 0, 'current', 0),
 			5 => array('DOLIDESK_STOCK_REASON', 'chaine', '1', 'Reason mandatory for the manual movements of stock', 0, 'current', 0),
 			6 => array('DOLIDESK_LOT_EXPIRY_DAYS', 'chaine', '30', 'Days before the expiry of a lot to show it as expiring', 0, 'current', 0),
+			7 => array('DOLIDESK_SIMPLE_PRODUCT', 'chaine', '1', 'Guided creation of the products and folding of the advanced fields', 0, 'current', 0),
 		);
 
 		if (!isModEnabled("dolidesk")) {
@@ -242,6 +244,20 @@ class modDoliDesk extends DolibarrModules
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=products,fk_leftmenu=dolidesk_stock',
 			'type' => 'left',
+			'titre' => 'DoliDeskNewProduct',
+			'mainmenu' => 'products',
+			'leftmenu' => 'dolidesk_newproduct',
+			'url' => '/dolidesk/newproduct.php',
+			'langs' => 'dolidesk@dolidesk',
+			'position' => 0,
+			'enabled' => 'isModEnabled("dolidesk") && (isModEnabled("product") || isModEnabled("service")) && getDolGlobalString("DOLIDESK_SIMPLE_PRODUCT", "1") === "1"',
+			'perms' => '$user->hasRight("produit", "creer") || $user->hasRight("service", "creer")',
+			'target' => '',
+			'user' => 0,
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=products,fk_leftmenu=dolidesk_stock',
+			'type' => 'left',
 			'titre' => 'DoliDeskOrdersToShip',
 			'mainmenu' => 'products',
 			'leftmenu' => 'dolidesk_toship',
@@ -277,6 +293,19 @@ class modDoliDesk extends DolibarrModules
 		);
 		foreach ($fields as $def) {
 			$result = $extrafields->addExtraField($def[0], $def[1], $def[2], $def[3], $def[4], 'thirdparty', 0, 0, '', '', 1, '', $def[6], $def[5], '', '', 'dolidesk@dolidesk', 'isModEnabled("dolidesk")');
+			if ($result < 0) {
+				$this->error = $extrafields->error;
+				return -1;
+			}
+		}
+		// Products: typology (what the product is), which decides the defaults and the fields shown
+		if (isModEnabled('product') || isModEnabled('service')) {
+			dol_include_once('/dolidesk/lib/dolidesk_product.lib.php');
+			$typologies = array();
+			foreach (dolideskTypologies() as $code => $def) {
+				$typologies[$code] = $def[0];
+			}
+			$result = $extrafields->addExtraField('dolidesk_typology', 'DoliDeskTypology', 'select', 980, '', 'product', 0, 0, '', array('options' => $typologies), 1, '', '1', 'DoliDeskTypologyHelp', '', '', 'dolidesk@dolidesk', 'isModEnabled("dolidesk")');
 			if ($result < 0) {
 				$this->error = $extrafields->error;
 				return -1;

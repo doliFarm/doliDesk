@@ -62,6 +62,8 @@ require_once DOL_DOCUMENT_ROOT.'/product/class/html.formproduct.class.php';
 require_once DOL_DOCUMENT_ROOT.'/product/class/product.class.php';
 require_once DOL_DOCUMENT_ROOT.'/product/stock/class/entrepot.class.php';
 dol_include_once('/dolidesk/lib/dolidesk_stock.lib.php');
+dol_include_once('/dolidesk/lib/dolidesk_product.lib.php');
+require_once DOL_DOCUMENT_ROOT.'/core/class/extrafields.class.php';
 
 /**
  * @var Conf $conf
@@ -85,14 +87,22 @@ if (!in_array($view, array('lot', 'product', 'warehouse'), true)) {
 $filters = array(
 	'warehouse' => GETPOSTINT('search_warehouse'),
 	'nature' => GETPOST('search_nature', 'alpha'),
+	'typology' => GETPOST('search_typology', 'aZ09'),
 	'search' => GETPOST('search_all', 'alphanohtml'),
 );
 $search_status = GETPOST('search_status', 'aZ09');
 $show = GETPOST('show', 'aZ09');	// expiring, noorigin, below, negative
 if (GETPOST('button_removefilter', 'alpha') || GETPOST('button_removefilter.x', 'alpha')) {
-	$filters = array('warehouse' => 0, 'nature' => '', 'search' => '');
+	$filters = array('warehouse' => 0, 'nature' => '', 'typology' => '', 'search' => '');
 	$search_status = '';
 	$show = '';
+}
+// Typology of the products (extrafield of doliDesk): replaces the nature of Dolibarr in the filters
+$extrafields = new ExtraFields($db);
+$extrafields->fetch_name_optionals_label('product');
+$typologies = (isset($extrafields->attributes['product']['label']['dolidesk_typology']) ? dolideskTypologies() : array());
+if (!isset($typologies[$filters['typology']])) {
+	$filters['typology'] = '';
 }
 $limit = GETPOSTINT('limit') ? GETPOSTINT('limit') : $conf->liste_limit;
 $page = max(0, GETPOSTINT('page'));
@@ -196,7 +206,11 @@ print '<style>
 tr.dolidesk-negative td { background: #fdf6ec; }
 </style>';
 
-$buttons = dolGetButtonTitle($langs->trans('StockAtDate'), '', 'fa fa-calendar-alt', DOL_URL_ROOT.'/product/stock/stockatdate.php', '', 1);
+$buttons = '';
+if (dolideskSimpleProductOn() && ($user->hasRight('produit', 'creer') || $user->hasRight('service', 'creer'))) {
+	$buttons .= dolGetButtonTitle($langs->trans('DoliDeskNewProduct'), '', 'fa fa-plus-circle', dol_buildpath('/dolidesk/newproduct.php', 1), '', 1);
+}
+$buttons .= dolGetButtonTitle($langs->trans('StockAtDate'), '', 'fa fa-calendar-alt', DOL_URL_ROOT.'/product/stock/stockatdate.php', '', 1);
 $buttons .= dolGetButtonTitle($langs->trans('Movements'), '', 'fa fa-exchange-alt', DOL_URL_ROOT.'/product/stock/movement_list.php', '', 1);
 if (isModEnabled('order') && isModEnabled('shipping')) {
 	$buttons .= dolGetButtonTitle($langs->trans('DoliDeskOrdersToShip'), '', 'fa fa-truck', dol_buildpath('/dolidesk/shipping.php', 1), '', (int) $user->hasRight('expedition', 'lire'));
@@ -247,7 +261,7 @@ if (!empty($info['to_regularize'])) {
 
 // Views
 $head = array();
-$baseurl = $_SERVER['PHP_SELF'].'?search_warehouse='.((int) $filters['warehouse']).'&search_nature='.urlencode((string) $filters['nature']).'&search_status='.urlencode($search_status).'&search_all='.urlencode((string) $filters['search']);
+$baseurl = $_SERVER['PHP_SELF'].'?search_warehouse='.((int) $filters['warehouse']).'&search_nature='.urlencode((string) $filters['nature']).'&search_typology='.urlencode((string) $filters['typology']).'&search_status='.urlencode($search_status).'&search_all='.urlencode((string) $filters['search']);
 if (isModEnabled('productbatch')) {
 	$head[] = array($baseurl.'&view=lot', $langs->trans('DoliDeskByLot'), 'lot');
 }
@@ -266,10 +280,18 @@ if ($hasstatus) {
 	}
 	print '</select></div>';
 }
-print '<div class="divsearchfield">'.$langs->trans('Nature').' <select name="search_nature" class="flat"><option value="">&nbsp;</option>';
-print '<option value="0"'.($filters['nature'] === '0' ? ' selected' : '').'>'.$langs->trans('RowMaterial').'</option>';
-print '<option value="1"'.($filters['nature'] === '1' ? ' selected' : '').'>'.$langs->trans('Finished').'</option>';
-print '</select></div>';
+if ($typologies) {
+	print '<div class="divsearchfield">'.$langs->trans('DoliDeskTypology').' <select name="search_typology" class="flat"><option value="">&nbsp;</option>';
+	foreach ($typologies as $code => $def) {
+		print '<option value="'.$code.'"'.($filters['typology'] === $code ? ' selected' : '').'>'.$langs->trans($def[0]).'</option>';
+	}
+	print '</select></div>';
+} else {
+	print '<div class="divsearchfield">'.$langs->trans('Nature').' <select name="search_nature" class="flat"><option value="">&nbsp;</option>';
+	print '<option value="0"'.($filters['nature'] === '0' ? ' selected' : '').'>'.$langs->trans('RowMaterial').'</option>';
+	print '<option value="1"'.($filters['nature'] === '1' ? ' selected' : '').'>'.$langs->trans('Finished').'</option>';
+	print '</select></div>';
+}
 print '<div class="divsearchfield"><input type="search" name="search_all" class="minwidth200" placeholder="'.dol_escape_htmltag($langs->trans('DoliDeskSearchStock')).'" value="'.dol_escape_htmltag((string) $filters['search']).'"></div>';
 if ($show !== '') {
 	print '<input type="hidden" name="show" value="'.dol_escape_htmltag($show).'">';
@@ -280,7 +302,7 @@ print '</form>';
 print '<div class="clearboth"></div>';
 
 // Table
-$param = '&view='.$view.'&search_warehouse='.((int) $filters['warehouse']).'&search_nature='.urlencode((string) $filters['nature']).'&search_status='.urlencode($search_status).'&search_all='.urlencode((string) $filters['search']).'&show='.urlencode($show);
+$param = '&view='.$view.'&search_warehouse='.((int) $filters['warehouse']).'&search_nature='.urlencode((string) $filters['nature']).'&search_typology='.urlencode((string) $filters['typology']).'&search_status='.urlencode($search_status).'&search_all='.urlencode((string) $filters['search']).'&show='.urlencode($show);
 print_barre_liste('', $page, $_SERVER['PHP_SELF'], $param, '', '', '', count($pagerows), $nbtotal, '', 0, '', '', $limit, 0, 0, 1);
 print '<div class="div-table-responsive">';
 print '<table class="noborder centpercent liste">';

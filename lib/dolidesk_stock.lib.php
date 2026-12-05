@@ -69,7 +69,7 @@ function dolideskStockReasonOn()
  *
  * @param	DoliDB					$db			Database handler
  * @param	string					$view		'lot', 'product' or 'warehouse'
- * @param	array<string,mixed>		$filters	warehouse (id), nature ('0' raw material, '1' manufactured), search (text)
+ * @param	array<string,mixed>		$filters	warehouse (id), nature ('0' raw material, '1' manufactured), typology (code of doliDesk), search (text)
  * @return	array<int,object>					Rows (all; the page filters further and pages them)
  */
 function dolideskStockRows($db, $view, $filters)
@@ -81,6 +81,9 @@ function dolideskStockRows($db, $view, $filters)
 	}
 	if (isset($filters['nature']) && $filters['nature'] !== '') {
 		$where .= " AND pr.finished = ".((int) $filters['nature']);
+	}
+	if (!empty($filters['typology'])) {
+		$where .= " AND EXISTS (SELECT 1 FROM ".$db->prefix()."product_extrafields as pe WHERE pe.fk_object = pr.rowid AND pe.dolidesk_typology = '".$db->escape((string) $filters['typology'])."')";
 	}
 	$search = trim((string) ($filters['search'] ?? ''));
 
@@ -129,6 +132,9 @@ function dolideskStockRows($db, $view, $filters)
 		$sql2 .= " AND NOT EXISTS (SELECT 1 FROM ".$p."product_stock as ps WHERE ps.fk_product = pr.rowid)";
 		if (isset($filters['nature']) && $filters['nature'] !== '') {
 			$sql2 .= " AND pr.finished = ".((int) $filters['nature']);
+		}
+		if (!empty($filters['typology'])) {
+			$sql2 .= " AND EXISTS (SELECT 1 FROM ".$db->prefix()."product_extrafields as pe WHERE pe.fk_object = pr.rowid AND pe.dolidesk_typology = '".$db->escape((string) $filters['typology'])."')";
 		}
 		if ($search !== '') {
 			$sql2 .= natural_search(array('pr.ref', 'pr.label'), $search);
