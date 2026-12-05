@@ -66,6 +66,9 @@ function dolideskPaletteCss($code)
 	$out .= "html body.mod-dolifarm, html body.mod-dolitrace, html body.mod-dolifield {\n";
 	$out .= "\t--df-green: ".$p['main'].";\n\t--df-green-dark: ".$p['dark'].";\n\t--df-green-light: ".$p['light'].";\n";
 	$out .= "\t--df-head: ".$p['head'].";\n\t--df-head-text: ".$p['headtext'].";\n}\n";
+	// Left menu of Logistics: shipping (orders to ship, shipments) after a separator, below stock and lots
+	$out .= ".menu_contenu:has(> a.vsmenu[href*=\"/dolidesk/shipping.php\"]) {\n";
+	$out .= "\tmargin-top: 8px;\n\tpadding-top: 6px;\n\tborder-top: 1px solid rgba(128, 128, 128, 0.4);\n}\n";
 	return $out;
 }
 

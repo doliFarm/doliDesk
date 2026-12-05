@@ -113,6 +113,28 @@ class ActionsDoliDesk extends CommonHookActions
 	}
 
 	/**
+	 * Header of every page (context main), before the top menu: texts of the menu
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'context'
+	 * @param	mixed				$object			Not used
+	 * @param	?string				$action			Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0
+	 */
+	public function llxHeader($parameters, &$object, &$action, $hookmanager)
+	{
+		global $langs;
+
+		// Simple names: the top menu of products and services of Dolibarr is "Logistics | Services" when both modules are
+		// enabled (title made of TMenuProducts, " | " and TMenuServices): the last two become empty ("%s" gives "")
+		if (getDolGlobalInt('DOLIDESK_SIMPLE_NAMES') && isModEnabled('product') && isModEnabled('service')) {
+			$langs->tab_translate[' | '] = '%s';
+			$langs->tab_translate['TMenuServices'] = '%s';
+		}
+		return 0;
+	}
+
+	/**
 	 * Footer of the pages:
 	 * - stock of a product and list of movements: the field "Reason" in the forms of correction and transfer of Dolibarr;
 	 * - card of a product (create, edit): the advanced fields folded according to the typology.

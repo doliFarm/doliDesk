@@ -104,6 +104,7 @@ class modDoliDesk extends DolibarrModules
 				'stockproductcard',	// Stock of a product: reason of the manual corrections and transfers
 				'stockmovementlist',	// List of the movements: reason of the manual corrections and transfers
 				'leftblock',		// Left menu of the area of the third parties: blocks "Third party" and "Contacts/addresses" of Dolibarr hidden
+				'main',				// Every page: top menu "Logistics" without " | Services" (simple names)
 			),
 			'moduleforexternal' => 0,
 			'websitetemplates' => 0,
