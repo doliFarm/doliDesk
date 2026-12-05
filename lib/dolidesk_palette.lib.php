@@ -63,7 +63,7 @@ function dolideskPaletteCss($code)
 	$out .= "html body.dolidesk-look {\n";
 	$out .= "\t--dd-green: ".$p['main'].";\n\t--dd-green-dark: ".$p['dark'].";\n\t--dd-green-light: ".$p['light'].";\n";
 	$out .= "\t--dd-head: ".$p['head'].";\n\t--dd-head-text: ".$p['headtext'].";\n}\n";
-	$out .= "html body.mod-dolifarm, html body.mod-dolitrace {\n";
+	$out .= "html body.mod-dolifarm, html body.mod-dolitrace, html body.mod-dolifield {\n";
 	$out .= "\t--df-green: ".$p['main'].";\n\t--df-green-dark: ".$p['dark'].";\n\t--df-green-light: ".$p['light'].";\n";
 	$out .= "\t--df-head: ".$p['head'].";\n\t--df-head-text: ".$p['headtext'].";\n}\n";
 	return $out;
