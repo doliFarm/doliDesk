@@ -200,10 +200,10 @@ class ActionsDoliDesk extends CommonHookActions
 	}
 
 	/**
-	 * Left menu of the area of the third parties: the block "Third party" of Dolibarr is hidden (option
-	 * DOLIDESK_HIDE_THIRDPARTY_MENU, on by default). Its title opened again the home of the area, and its entries are on
-	 * the list of contacts of doliDesk (type, roles, add contact). The other entries of Dolibarr do not change; with
-	 * doliDesk off the menu is the one of Dolibarr.
+	 * Left menu of the area of the third parties: the blocks "Third party" and "Contacts/addresses" of Dolibarr are hidden
+	 * (option DOLIDESK_HIDE_CORE_CONTACT_MENU, on by default). Their titles opened again the home of the area, and their
+	 * entries are on the list of contacts of doliDesk (type companies/people, roles, add contact). The other entries of
+	 * Dolibarr do not change; with doliDesk off the menu is the one of Dolibarr.
 	 *
 	 * @param	array<string,mixed>				$parameters		Hook metadatas, with 'mainmenu'
 	 * @param	array<int,array<string,mixed>>	$object			Entries of the left menu
@@ -214,7 +214,7 @@ class ActionsDoliDesk extends CommonHookActions
 	public function menuLeftMenuItems($parameters, &$object, &$action, $hookmanager)
 	{
 		$this->results = array();	// With 0, Dolibarr would add the results of a previous hook as a menu entry
-		if (($parameters['mainmenu'] ?? '') !== 'companies' || !is_array($object) || getDolGlobalString('DOLIDESK_HIDE_THIRDPARTY_MENU', '1') !== '1') {
+		if (($parameters['mainmenu'] ?? '') !== 'companies' || !is_array($object) || getDolGlobalString('DOLIDESK_HIDE_CORE_CONTACT_MENU', '1') !== '1') {
 			return 0;
 		}
 		$out = array();
@@ -223,7 +223,7 @@ class ActionsDoliDesk extends CommonHookActions
 		foreach ($object as $entry) {
 			$level = (int) ($entry['level'] ?? 0);
 			if ($level == 0) {
-				$skip = (($entry['leftmenu'] ?? '') === 'thirdparties' && strpos((string) ($entry['url'] ?? ''), '/societe/index.php') !== false);
+				$skip = (in_array($entry['leftmenu'] ?? '', array('thirdparties', 'contacts'), true) && strpos((string) ($entry['url'] ?? ''), '/societe/index.php') !== false);
 				$found = $found || $skip;
 			}
 			if (!$skip) {
