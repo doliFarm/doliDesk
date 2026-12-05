@@ -17,6 +17,7 @@ Già disponibili:
 - **Contatti in un solo elenco**: aziende, enti e persone con una ricerca unica, filtri per ruolo (cliente, potenziale, fornitore, tag), commerciale e comune, i dati da completare e i possibili duplicati, esportazione CSV.
 
 - **Menu semplice**: il menu laterale dell'area Contatti comincia con le pagine semplici; tutte le voci di Dolibarr restano in "Vista completa Dolibarr". Si spegne nelle impostazioni.
+- **Scorte e lotti**: una pagina con le viste per lotto, prodotto e magazzino, scadenze, origine dei lotti e contatori di ciò che richiede attenzione; movimenti manuali con causale obbligatoria; elenco degli ordini da spedire.
 - **Scheda semplice**: una pagina corta per azienda o persona con ruoli, recapiti, referenti, riquadri commerciali e ultime attività; la scheda completa di Dolibarr è a un clic. Gli altri moduli possono aggiungere i loro riquadri.
 - **Aggiungi contatto**: una pagina guidata breve per un'azienda (partita IVA e dati da VIES, possibili duplicati, ruoli, referente) o una persona.
 - **Ruoli come tag**: un albero "Ruoli" nei tag dei terzi (Partner, Consulente, Ente pubblico; gli altri moduli aggiungono i loro), utilizzabile su qualsiasi terzo.

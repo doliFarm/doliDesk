@@ -97,6 +97,8 @@ class modDoliDesk extends DolibarrModules
 			'hooks' => array(
 				'thirdpartycard',	// Card of a third party: fill from the VAT number (VIES), SDI code in capitals; button "Simple view"
 				'contactcard',		// Card of a contact: button "Simple view"
+				'stockproductcard',	// Stock of a product: reason of the manual corrections and transfers
+				'stockmovementlist',	// List of the movements: reason of the manual corrections and transfers
 				'leftblock',		// Left menu of the area of the third parties: simple pages first (menuLeftMenuItems)
 				'main',				// Top menu "Contacts": the one list of contacts instead of the area of Dolibarr (llxHeader)
 			),
@@ -135,6 +137,8 @@ class modDoliDesk extends DolibarrModules
 			2 => array('DOLIDESK_FIX_TRANSLATIONS', 'chaine', '1', 'Translations of stock, shipments and lots completed', 0, 'current', 0),
 			3 => array('DOLIDESK_SIMPLE_MENU', 'chaine', '1', 'Simple left menu of the area of the third parties', 0, 'current', 0),
 			4 => array('DOLIDESK_SIMPLE_CARD', 'chaine', '1', 'Simple card of the contacts', 0, 'current', 0),
+			5 => array('DOLIDESK_STOCK_REASON', 'chaine', '1', 'Reason mandatory for the manual movements of stock', 0, 'current', 0),
+			6 => array('DOLIDESK_LOT_EXPIRY_DAYS', 'chaine', '30', 'Days before the expiry of a lot to show it as expiring', 0, 'current', 0),
 		);
 
 		if (!isModEnabled("dolidesk")) {
@@ -216,6 +220,36 @@ class modDoliDesk extends DolibarrModules
 			'position' => 2,
 			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("societe")',
 			'perms' => $permcontacts,
+			'target' => '',
+			'user' => 0,
+		);
+		// Logistics: stock and lots in one page, orders to ship (area of the products of Dolibarr)
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=products',
+			'type' => 'left',
+			'titre' => 'DoliDeskStockTitle',
+			'prefix' => img_picto('', 'stock', 'class="paddingright pictofixedwidth valignmiddle"'),
+			'mainmenu' => 'products',
+			'leftmenu' => 'dolidesk_stock',
+			'url' => '/dolidesk/stock.php',
+			'langs' => 'dolidesk@dolidesk',
+			'position' => -100,
+			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("stock")',
+			'perms' => '$user->hasRight("stock", "lire")',
+			'target' => '',
+			'user' => 0,
+		);
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=products,fk_leftmenu=dolidesk_stock',
+			'type' => 'left',
+			'titre' => 'DoliDeskOrdersToShip',
+			'mainmenu' => 'products',
+			'leftmenu' => 'dolidesk_toship',
+			'url' => '/dolidesk/shipping.php',
+			'langs' => 'dolidesk@dolidesk',
+			'position' => 1,
+			'enabled' => 'isModEnabled("dolidesk") && isModEnabled("order") && isModEnabled("shipping")',
+			'perms' => '$user->hasRight("commande", "lire") && $user->hasRight("expedition", "lire")',
 			'target' => '',
 			'user' => 0,
 		);

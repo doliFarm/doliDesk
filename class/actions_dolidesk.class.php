@@ -69,21 +69,72 @@ class ActionsDoliDesk extends CommonHookActions
 	}
 
 	/**
-	 * Card of a third party, before its actions: SDI recipient code saved in capitals without spaces
+	 * Before the actions of a page:
+	 * - card of a third party: SDI recipient code saved in capitals without spaces;
+	 * - stock of a product and list of movements: a manual correction or transfer needs a reason, written at the start of
+	 *   the label of the movement; without it the form is shown again with a message.
 	 *
 	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'context' (contexts of the page)
-	 * @param	?CommonObject		$object			Third party
+	 * @param	?CommonObject		$object			Third party, product or warehouse
 	 * @param	?string				$action			Current action
 	 * @param	HookManager			$hookmanager	Hook manager
 	 * @return	int										0
 	 */
 	public function doActions($parameters, &$object, &$action, $hookmanager)
 	{
-		if (!in_array('thirdpartycard', explode(':', (string) ($parameters['context'] ?? '')), true) || !in_array($action, array('add', 'update'), true) || !GETPOSTISSET('options_dolidesk_sdi')) {
+		global $langs;
+
+		$contexts = explode(':', (string) ($parameters['context'] ?? ''));
+		if (in_array('thirdpartycard', $contexts, true) && in_array($action, array('add', 'update'), true) && GETPOSTISSET('options_dolidesk_sdi')) {
+			dol_include_once('/dolidesk/lib/dolidesk_vies.lib.php');
+			$_POST['options_dolidesk_sdi'] = dolideskSdiNormalize(GETPOST('options_dolidesk_sdi', 'alphanohtml'));
 			return 0;
 		}
-		dol_include_once('/dolidesk/lib/dolidesk_vies.lib.php');
-		$_POST['options_dolidesk_sdi'] = dolideskSdiNormalize(GETPOST('options_dolidesk_sdi', 'alphanohtml'));
+		if (array_intersect(array('stockproductcard', 'stockmovementlist'), $contexts) && in_array($action, array('correct_stock', 'transfert_stock'), true) && !GETPOST('cancel', 'alpha')) {
+			dol_include_once('/dolidesk/lib/dolidesk_stock.lib.php');
+			if (!dolideskStockReasonOn()) {
+				return 0;
+			}
+			$langs->load('dolidesk@dolidesk');
+			$reasons = dolideskStockReasons();
+			$reason = GETPOST('dolidesk_reason', 'aZ09');
+			if (!isset($reasons[$reason])) {
+				setEventMessages($langs->trans('ErrorFieldRequired', $langs->transnoentitiesnoconv('DoliDeskReason')), null, 'errors');
+				$action = ($action == 'correct_stock' ? 'correction' : 'transfert');
+				return 0;
+			}
+			$prefix = $langs->transnoentitiesnoconv($reasons[$reason]).': ';
+			$label = trim(GETPOST('label', 'alphanohtml'));
+			if (strpos($label, $prefix) !== 0) {
+				$_POST['label'] = dol_trunc($prefix.$label, 255, 'right', 'UTF-8', 1);
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * Footer of the pages of the stock of a product and of the list of movements: the field "Reason" in the forms of
+	 * correction and transfer of Dolibarr
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadatas, with 'context'
+	 * @param	mixed				$object			Not used
+	 * @param	?string				$action			Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0
+	 */
+	public function printCommonFooter($parameters, &$object, &$action, $hookmanager)
+	{
+		global $langs;
+
+		if (!array_intersect(array('stockproductcard', 'stockmovementlist'), explode(':', (string) ($parameters['context'] ?? ''))) || !in_array((string) $action, array('correction', 'transfert'), true)) {
+			return 0;
+		}
+		dol_include_once('/dolidesk/lib/dolidesk_stock.lib.php');
+		if (!dolideskStockReasonOn()) {
+			return 0;
+		}
+		$langs->load('dolidesk@dolidesk');
+		print dolideskStockReasonScript($langs);
 		return 0;
 	}
 

@@ -108,8 +108,19 @@ if (in_array($action, array('i18non', 'i18noff'), true)) {
 	header('Location: '.$_SERVER['PHP_SELF']);
 	exit;
 }
+// Days before the expiry of a lot to show it as expiring on the page "Stock and lots"
+if ($action == 'setexpirydays') {
+	$days = max(1, min(365, GETPOSTINT('DOLIDESK_LOT_EXPIRY_DAYS')));
+	if (dolibarr_set_const($db, 'DOLIDESK_LOT_EXPIRY_DAYS', (string) $days, 'chaine', 0, '', $conf->entity) > 0) {
+		setEventMessages($langs->trans('SetupSaved'), null, 'mesgs');
+	} else {
+		setEventMessages($db->lasterror(), null, 'errors');
+	}
+	header('Location: '.$_SERVER['PHP_SELF']);
+	exit;
+}
 // Simple menu and simple card of the contacts: only settings, the menu and the cards of Dolibarr are not changed
-$simpleoptions = array('menu' => 'DOLIDESK_SIMPLE_MENU', 'card' => 'DOLIDESK_SIMPLE_CARD');
+$simpleoptions = array('menu' => 'DOLIDESK_SIMPLE_MENU', 'card' => 'DOLIDESK_SIMPLE_CARD', 'reason' => 'DOLIDESK_STOCK_REASON');
 $option = GETPOST('option', 'aZ09');
 if (in_array($action, array('simpleon', 'simpleoff'), true) && isset($simpleoptions[$option])) {
 	if (dolibarr_set_const($db, $simpleoptions[$option], ($action == 'simpleon' ? '1' : '0'), 'chaine', 0, '', $conf->entity) > 0) {
@@ -160,7 +171,7 @@ foreach ($i18ngroups as $group => $def) {
 	print '</a></td>';
 	print '</tr>';
 }
-foreach (array('menu' => array('DOLIDESK_SIMPLE_MENU', 'DoliDeskSimpleMenu'), 'card' => array('DOLIDESK_SIMPLE_CARD', 'DoliDeskSimpleCard')) as $option => $def) {
+foreach (array('menu' => array('DOLIDESK_SIMPLE_MENU', 'DoliDeskSimpleMenu'), 'card' => array('DOLIDESK_SIMPLE_CARD', 'DoliDeskSimpleCard'), 'reason' => array('DOLIDESK_STOCK_REASON', 'DoliDeskStockReasonOption')) as $option => $def) {
 	$on = (getDolGlobalString($def[0], '1') === '1');
 	print '<tr class="oddeven">';
 	print '<td>'.$langs->trans($def[1]).'<br><span class="opacitymedium small">'.$langs->trans($def[1].'Help').'</span></td>';
@@ -173,6 +184,22 @@ foreach (array('menu' => array('DOLIDESK_SIMPLE_MENU', 'DoliDeskSimpleMenu'), 'c
 print '</table>';
 print '</div>';
 print '<span class="opacitymedium">'.$langs->trans("DoliDeskLabelsNote", '<a href="'.DOL_URL_ROOT.'/admin/translation.php?mode=overwrite">'.$langs->trans("Translation").'</a>').'</span><br><br>';
+
+// Stock and lots
+if (isModEnabled('stock')) {
+	print '<form method="POST" action="'.$_SERVER['PHP_SELF'].'">';
+	print '<input type="hidden" name="token" value="'.newToken().'">';
+	print '<input type="hidden" name="action" value="setexpirydays">';
+	print '<div class="div-table-responsive-no-min">';
+	print '<table class="noborder centpercent">';
+	print '<tr class="liste_titre"><td>'.$langs->trans("DoliDeskStockTitle").'</td><td class="right"></td></tr>';
+	print '<tr class="oddeven"><td><label for="DOLIDESK_LOT_EXPIRY_DAYS">'.$langs->trans("DoliDeskLotExpiryDaysOption").'</label></td>';
+	print '<td class="right nowraponall"><input type="number" min="1" max="365" class="maxwidth75" name="DOLIDESK_LOT_EXPIRY_DAYS" id="DOLIDESK_LOT_EXPIRY_DAYS" value="'.getDolGlobalInt('DOLIDESK_LOT_EXPIRY_DAYS', 30).'"> ';
+	print '<input type="submit" class="button smallpaddingimp" value="'.dol_escape_htmltag($langs->trans("Save")).'"></td></tr>';
+	print '</table>';
+	print '</div>';
+	print '</form><br>';
+}
 
 // Standard modules used by the simple pages
 print '<div class="div-table-responsive-no-min">';
