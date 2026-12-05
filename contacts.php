@@ -211,6 +211,7 @@ if ($sqlbase !== '') {
 		$rows[] = $obj;
 	}
 	// Order of the whole list (all the pages), for the arrows previous/next of the simple card
+	$_SESSION['dolidesk_contacts_query'] = http_build_query(array_filter(array('search_all' => $filters['search_all'], 'search_type' => $filters['type'], 'search_role' => $filters['role'], 'search_sale' => ($filters['sale'] > 0 ? $filters['sale'] : ''), 'search_town' => $filters['town'], 'search_issue' => $filters['issue'], 'search_status' => ($filters['status'] == 'all' ? 'all' : ''), 'sortfield' => $sortfield, 'sortorder' => $sortorder, 'page' => ($page > 0 ? $page : '')), 'strlen'));
 	$_SESSION['dolidesk_contacts_nav'] = dolideskContactKeys($db, $sqlbase.$db->order($sortable[$sortfield].', u.firstname', $sortorder));
 }
 $roles = dolideskContactRoles($db, $langs, $rows, $hookroles);

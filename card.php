@@ -312,8 +312,10 @@ if (!in_array($navkey, $navkeys, true)) {
 	$navkeys = dolideskContactKeys($db, dolideskContactsSql($db, $user, array('status' => 'all')).$db->order('u.name, u.firstname', 'ASC'));
 }
 $navpos = array_search($navkey, $navkeys, true);
+// "Back to list" next to the arrows, as in the cards of Dolibarr: the list with its last filters
+$backurl = dol_buildpath('/dolidesk/contacts.php', 1).(!empty($_SESSION['dolidesk_contacts_query']) ? '?'.$_SESSION['dolidesk_contacts_query'] : '');
 print '<div class="dd-topbar">';
-print '<a class="dd-back" href="'.dol_buildpath('/dolidesk/contacts.php', 1).'">&larr; '.$langs->trans('DoliDeskBackToContacts').'</a>';
+print '<a class="dd-back" href="'.dol_escape_htmltag($backurl).'">'.$langs->trans('BackToList').'</a>';
 if ($navpos !== false && count($navkeys) > 1) {
 	$navlink = function ($key, $label, $arrow) use ($langs) {
 		if ($key === null) {
