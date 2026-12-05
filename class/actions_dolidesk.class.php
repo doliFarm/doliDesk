@@ -225,8 +225,9 @@ class ActionsDoliDesk extends CommonHookActions
 	}
 
 	/**
-	 * Before the header of a page: the top menu "Contacts" (area of the third parties of Dolibarr) opens the one list of
-	 * contacts. The area of Dolibarr stays available from "Full view" (link with leftmenu=thirdparties).
+	 * Before the header of a page: the top menu "Contacts" (area of the third parties of Dolibarr, opened without leftmenu)
+	 * opens the page of the third parties of Dolibarr with the block "Third parties" of the left menu open
+	 * (leftmenu=thirdparties). A user who reads only the contact persons opens the one list of contacts of doliDesk.
 	 *
 	 * @param	array<string,mixed>	$parameters		Hook metadatas
 	 * @param	mixed				$object			Not used
@@ -245,11 +246,15 @@ class ActionsDoliDesk extends CommonHookActions
 		if (substr($self, -strlen('/societe/index.php')) !== '/societe/index.php' || GETPOST('leftmenu', 'aZ09') !== '' || GETPOST('dol_openinpopup', 'aZ09')) {
 			return 0;
 		}
-		dol_include_once('/dolidesk/lib/dolidesk_menu.lib.php');
-		if (!dolideskSimpleMenuOn() || (!$user->hasRight('societe', 'lire') && !$user->hasRight('societe', 'contact', 'lire'))) {
-			return 0;
+		if ($user->hasRight('societe', 'lire')) {
+			header('Location: '.DOL_URL_ROOT.'/societe/index.php?mainmenu=companies&leftmenu=thirdparties');
+			exit;
 		}
-		header('Location: '.dol_buildpath('/dolidesk/contacts.php', 1).'?mainmenu=companies');
-		exit;
+		dol_include_once('/dolidesk/lib/dolidesk_menu.lib.php');
+		if (dolideskSimpleMenuOn() && $user->hasRight('societe', 'contact', 'lire')) {
+			header('Location: '.dol_buildpath('/dolidesk/contacts.php', 1).'?mainmenu=companies');
+			exit;
+		}
+		return 0;
 	}
 }
