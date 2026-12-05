@@ -249,3 +249,5 @@ DoliDeskClosed = closed
 DoliDeskCategoryTreeCustomers = customers
 DoliDeskCategoryTreeSuppliers = suppliers
 DoliDeskCategoryTreePeople = people
+DoliDeskHideThirdPartyMenu = Hide the block "Third party" of the left menu
+DoliDeskHideThirdPartyMenuHelp = In the area Contacts the block "Third party" of Dolibarr is not shown: its title opened again the home of the area and its entries (new, list, customers, prospects, suppliers) are in the List of contacts. The other entries of Dolibarr stay.

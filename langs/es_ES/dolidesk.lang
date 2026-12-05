@@ -249,3 +249,5 @@ DoliDeskClosed = cerrado
 DoliDeskCategoryTreeCustomers = clientes
 DoliDeskCategoryTreeSuppliers = proveedores
 DoliDeskCategoryTreePeople = personas
+DoliDeskHideThirdPartyMenu = Ocultar el bloque "Tercero" del menú izquierdo
+DoliDeskHideThirdPartyMenuHelp = En el área Contactos el bloque "Tercero" de Dolibarr no aparece: su título volvía al inicio del área y sus entradas (nuevo, lista, clientes, potenciales, proveedores) están en la Lista de contactos. Las demás entradas de Dolibarr se mantienen.

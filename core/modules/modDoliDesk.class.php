@@ -100,6 +100,7 @@ class modDoliDesk extends DolibarrModules
 				'productcard',		// Card of a product: advanced fields folded according to the typology
 				'stockproductcard',	// Stock of a product: reason of the manual corrections and transfers
 				'stockmovementlist',	// List of the movements: reason of the manual corrections and transfers
+				'leftblock',		// Left menu of the area of the third parties: block "Third party" of Dolibarr hidden
 			),
 			'moduleforexternal' => 0,
 			'websitetemplates' => 0,
@@ -137,6 +138,7 @@ class modDoliDesk extends DolibarrModules
 			4 => array('DOLIDESK_SIMPLE_CARD', 'chaine', '1', 'Simple card of the contacts', 0, 'current', 0),
 			5 => array('DOLIDESK_STOCK_REASON', 'chaine', '1', 'Reason mandatory for the manual movements of stock', 0, 'current', 0),
 			6 => array('DOLIDESK_LOT_EXPIRY_DAYS', 'chaine', '30', 'Days before the expiry of a lot to show it as expiring', 0, 'current', 0),
+			3 => array('DOLIDESK_HIDE_THIRDPARTY_MENU', 'chaine', '1', 'Block Third party of the left menu hidden', 0, 'current', 0),
 			7 => array('DOLIDESK_SIMPLE_PRODUCT', 'chaine', '1', 'Guided creation of the products and folding of the advanced fields', 0, 'current', 0),
 		);
 

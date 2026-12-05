@@ -198,4 +198,42 @@ class ActionsDoliDesk extends CommonHookActions
 		print dolGetButtonAction('', $langs->trans('DoliDeskSimpleView'), 'default', dolideskCardUrl($kind, (int) $object->id), '', true);
 		return 0;
 	}
+
+	/**
+	 * Left menu of the area of the third parties: the block "Third party" of Dolibarr is hidden (option
+	 * DOLIDESK_HIDE_THIRDPARTY_MENU, on by default). Its title opened again the home of the area, and its entries are on
+	 * the list of contacts of doliDesk (type, roles, add contact). The other entries of Dolibarr do not change; with
+	 * doliDesk off the menu is the one of Dolibarr.
+	 *
+	 * @param	array<string,mixed>				$parameters		Hook metadatas, with 'mainmenu'
+	 * @param	array<int,array<string,mixed>>	$object			Entries of the left menu
+	 * @param	?string							$action			Current action
+	 * @param	HookManager						$hookmanager	Hook manager
+	 * @return	int												0 if nothing to do, 1 to replace the entries by $this->results
+	 */
+	public function menuLeftMenuItems($parameters, &$object, &$action, $hookmanager)
+	{
+		$this->results = array();	// With 0, Dolibarr would add the results of a previous hook as a menu entry
+		if (($parameters['mainmenu'] ?? '') !== 'companies' || !is_array($object) || getDolGlobalString('DOLIDESK_HIDE_THIRDPARTY_MENU', '1') !== '1') {
+			return 0;
+		}
+		$out = array();
+		$skip = false;
+		$found = false;
+		foreach ($object as $entry) {
+			$level = (int) ($entry['level'] ?? 0);
+			if ($level == 0) {
+				$skip = (($entry['leftmenu'] ?? '') === 'thirdparties' && strpos((string) ($entry['url'] ?? ''), '/societe/index.php') !== false);
+				$found = $found || $skip;
+			}
+			if (!$skip) {
+				$out[] = $entry;
+			}
+		}
+		if (!$found) {
+			return 0;
+		}
+		$this->results = $out;
+		return 1;
+	}
 }
