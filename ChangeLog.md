@@ -1,5 +1,9 @@
 # CHANGELOG DOLIDESK FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 0.1.1 (in development)
+
+- Third parties: the fields PEC and SDI recipient code (`dolidesk_pec`, `dolidesk_sdi`) are shared with doliFarm 1.17.1, which needs them also without doliDesk: shown when doliDesk or doliFarm is enabled, created by the activation of either. Disabling doliDesk with doliFarm on leaves them visible, with the labels of doliFarm. Requires the reactivation of doliDesk.
+
 ## 0.1.0 (2026-12-05)
 
 - Simple names, Italian: top menu MRP becomes "Lavorazioni" and the manufacturing orders "Ordini di lavorazione" (menus, lists, cards, messages; 24 texts). Requires the reactivation of doliDesk.
