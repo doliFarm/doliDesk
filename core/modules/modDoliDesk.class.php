@@ -79,7 +79,7 @@ class modDoliDesk extends DolibarrModules
 		$this->editor_squarred_logo = '';
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '0.1.0';
+		$this->version = '0.1.1';
 
 		// Key used in llx_const table to save module status enabled/disabled
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
