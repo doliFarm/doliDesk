@@ -35,6 +35,11 @@ include_once DOL_DOCUMENT_ROOT.'/core/modules/DolibarrModules.class.php';
 class modDoliDesk extends DolibarrModules
 {
 	/**
+	 * Condition of the fields PEC and SDI recipient code, shared with doliFarm (same text as in doliFarm)
+	 */
+	const PECSDI_ENABLED = 'isModEnabled("dolifarm") || isModEnabled("dolidesk")';
+
+	/**
 	 * Constructor. Define names, constants, directories, boxes, permissions
 	 *
 	 * @param DoliDB $db Database handler
@@ -74,7 +79,7 @@ class modDoliDesk extends DolibarrModules
 		$this->editor_squarred_logo = '';
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '0.1.0';
+		$this->version = '0.1.1';
 
 		// Key used in llx_const table to save module status enabled/disabled
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
@@ -402,6 +407,7 @@ class modDoliDesk extends DolibarrModules
 	public function init($options = '')
 	{
 		// Third parties: PEC address and SDI recipient code of the Italian e-invoicing (Dolibarr has no field for them).
+		// PEC and SDI are shared with doliFarm, which creates the same fields: shown when one of the two modules is enabled.
 		// addExtraField() does nothing when the field already exists: the activation can run again.
 		include_once DOL_DOCUMENT_ROOT.'/core/class/extrafields.class.php';
 		$extrafields = new ExtraFields($this->db);
@@ -412,11 +418,16 @@ class modDoliDesk extends DolibarrModules
 			array('dolidesk_vies_date', 'DoliDeskViesDate', 'datetime', 992, '', 'DoliDeskViesDateHelp', '5'),
 		);
 		foreach ($fields as $def) {
-			$result = $extrafields->addExtraField($def[0], $def[1], $def[2], $def[3], $def[4], 'thirdparty', 0, 0, '', '', 1, '', $def[6], $def[5], '', '', 'dolidesk@dolidesk', 'isModEnabled("dolidesk")');
+			$enabled = ($def[0] == 'dolidesk_vies_date' ? 'isModEnabled("dolidesk")' : self::PECSDI_ENABLED);
+			$result = $extrafields->addExtraField($def[0], $def[1], $def[2], $def[3], $def[4], 'thirdparty', 0, 0, '', '', 1, '', $def[6], $def[5], '', '', 'dolidesk@dolidesk', $enabled);
 			if ($result < 0) {
 				$this->error = $extrafields->error;
 				return -1;
 			}
+		}
+		// Fields created before by doliFarm or by doliDesk 0.1.0: shared condition, labels from the translations of doliDesk
+		if ($this->pecSdiSetOwner('dolidesk@dolidesk') < 0) {
+			return -1;
 		}
 		// Products: typology (what the product is), which decides the defaults and the fields shown
 		if (isModEnabled('product') || isModEnabled('service')) {
@@ -434,6 +445,8 @@ class modDoliDesk extends DolibarrModules
 
 		// Permissions
 		$this->remove($options);
+		// remove() gives the labels of PEC and SDI to doliFarm when it is enabled: back to doliDesk, which is being enabled
+		$this->pecSdiSetOwner('dolidesk@dolidesk');
 
 		$sql = array();
 
@@ -480,11 +493,34 @@ class modDoliDesk extends DolibarrModules
 	 */
 	public function remove($options = '')
 	{
+		// PEC and SDI stay visible with doliFarm: the labels of the shared fields from its translation file
+		if (isModEnabled('dolifarm')) {
+			$this->pecSdiSetOwner('dolifarm@dolifarm');
+		}
+
 		// Texts added in the translation overrides and not changed by the administrator
 		dol_include_once('/dolidesk/lib/dolidesk_i18n.lib.php');
 		dolideskI18nRemove($this->db);
 
 		$sql = array();
 		return $this->_remove($sql, $options);
+	}
+
+	/**
+	 * Fields PEC and SDI recipient code, shared with doliFarm: shown with doliDesk or doliFarm, labels from the given file
+	 *
+	 * @param	string	$langfile	Translation file of the labels: 'dolidesk@dolidesk' or 'dolifarm@dolifarm'
+	 * @return	int					1 if OK, -1 if KO
+	 */
+	private function pecSdiSetOwner($langfile)
+	{
+		$sql = "UPDATE ".$this->db->prefix()."extrafields SET enabled = '".$this->db->escape(self::PECSDI_ENABLED)."', langs = '".$this->db->escape($langfile)."'";
+		$sql .= " WHERE elementtype = 'societe' AND name IN ('dolidesk_pec', 'dolidesk_sdi')";
+		if (!$this->db->query($sql)) {
+			$this->error = $this->db->lasterror();
+			dol_syslog('modDoliDesk::pecSdiSetOwner: '.$this->error, LOG_ERR);
+			return -1;
+		}
+		return 1;
 	}
 }
